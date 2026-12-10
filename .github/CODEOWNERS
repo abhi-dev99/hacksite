@@ -1,0 +1,16 @@
+# CODEOWNERS: GitHub automatically requests a review from these people
+# when a PR touches their files. Replace @username with real GitHub usernames
+# and remove the leading "# " to activate a line.
+#
+# Shared files: integration manager reviews everything outside sections/
+# *                          @integration-manager-username
+#
+# Section owners
+# /src/sections/Hero/        @username
+# /src/sections/About/       @username
+# /src/sections/Challenges/  @username
+# /src/sections/Timeline/    @username
+# /src/sections/Prizes/      @username
+# /src/sections/Sponsors/    @username
+# /src/sections/Team/        @username
+# /src/sections/FAQ/         @username

@@ -1,0 +1,96 @@
+/* Site shell styles (owner: integration manager) */
+
+/* keeps section headings from hiding under the fixed navbar when jumping to #anchors */
+.site-section {
+  scroll-margin-top: var(--nav-h);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 200;
+  padding: 0.5rem 1rem;
+  background: var(--c-red);
+  color: var(--c-text);
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ── dev preview bar (only on ?section=…) ── */
+.dev-bar {
+  position: sticky;
+  top: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.55rem var(--gutter);
+  background: #1a1a10;
+  border-bottom: 1px solid #4a4a20;
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+}
+
+.dev-bar__tag {
+  padding: 0.1rem 0.45rem;
+  background: #e8d44d;
+  color: #111;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.dev-bar__name {
+  margin-right: auto;
+}
+
+.dev-bar a {
+  color: var(--c-muted);
+}
+
+.dev-bar a:hover {
+  color: var(--c-text);
+}
+
+.dev-index {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem var(--gutter);
+}
+
+.dev-index h1 {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 2.5rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.dev-index li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.dev-index a {
+  color: var(--c-text);
+}
+
+.dev-index code {
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  color: var(--c-dim);
+}
+
+.dev-index__warn {
+  color: var(--c-red-accent);
+  font-family: var(--f-mono);
+}

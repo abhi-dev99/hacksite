@@ -1,0 +1,55 @@
+/* Hero section styles. Prefix every class with "hero-". */
+
+.hero {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  /* leave room for the fixed navbar */
+  padding: calc(var(--nav-h) + 3rem) var(--gutter) 4rem;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgb(200 16 46 / 0.18), transparent 70%),
+    var(--c-bg);
+}
+
+.hero-inner {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+.hero-kicker {
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.hero-kicker span {
+  color: var(--c-red-accent);
+}
+
+.hero-title {
+  margin-top: 1.2rem;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(4rem, 14vw, 11rem);
+  line-height: 0.85;
+  text-transform: uppercase;
+}
+
+.hero-sub {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+  color: var(--c-muted);
+  font-size: 1.1rem;
+}
+
+.hero-placeholder {
+  margin-top: 3rem;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-dim);
+}

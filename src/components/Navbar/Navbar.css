@@ -1,0 +1,110 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: var(--nav-h);
+  border-bottom: 1px solid transparent;
+  transition:
+    background 300ms ease,
+    border-color 300ms ease;
+}
+
+.nav.is-scrolled,
+.nav.is-open {
+  background: rgb(11 11 13 / 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom-color: var(--c-border);
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--f-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-text);
+  text-decoration: none;
+}
+
+.nav__mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--c-red);
+  box-shadow: inset 0 0 0 3px var(--c-bg), inset 0 0 0 6px var(--c-red-accent);
+}
+
+.nav__links ul {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.nav__links a {
+  display: block;
+  padding: 0.45rem 0.7rem;
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.nav__links a:hover {
+  color: var(--c-text);
+}
+
+.nav__toggle {
+  display: none;
+  padding: 0.4rem;
+  background: none;
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .nav__toggle {
+    display: grid;
+    place-items: center;
+  }
+
+  .nav__links {
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    background: rgb(11 11 13 / 0.97);
+    border-bottom: 1px solid var(--c-border);
+    padding: 0.5rem var(--gutter) 1.25rem;
+    display: none;
+  }
+
+  .nav.is-open .nav__links {
+    display: block;
+  }
+
+  .nav__links ul {
+    flex-direction: column;
+  }
+
+  .nav__links a {
+    padding: 0.85rem 0;
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--c-border);
+  }
+}
