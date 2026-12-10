@@ -1,33 +1,44 @@
 # Deployment on Vercel
 
-The goal is for every pull request to get its own **preview link**, so the team can see changes live before they're merged. Merging to `main` then updates the **production** site.
+The site deploys from the repo owner's (**abhi-dev99**) personal Vercel account. Merging into `main` updates the **production** site.
 
 This project is a standard Vite app, and Vercel detects it automatically. No `vercel.json` is needed.
 
-## ⚠️ Read first: the free plan and team repos
+## ⚠️ Current setup: private repo, owner merges
 
-Vercel's free **Hobby** plan is built for one person, so check this before setting it up. According to [Vercel's Git docs](https://vercel.com/docs/git):
+The repo is **private** and Vercel is on the free **Hobby** plan. On that plan, Vercel only builds commits **written by the Vercel account owner**. Who clicks the merge button doesn't matter; the commit's author does.
 
-| Repo setup | Teammates' PRs get preview links? |
+| What happens | Deploys? |
 | --- | --- |
-| **Private** repo, personal GitHub account | ❌ No. Commits by anyone other than the Vercel account owner are blocked. |
-| **Private** repo owned by a GitHub **organization** | ❌ Hobby can't deploy it at all |
-| **Public** repo | Different rules apply. PRs from **forks** need the owner to click an "authorize" link that Vercel posts on the PR. Pushes by direct collaborators aren't clearly documented, so **test it once** with a teammate's PR. |
-| Vercel **Pro** team | ✅ Yes. Each commit author becomes a team member (paid seat). |
+| A teammate opens or updates a PR (preview build) | ❌ Blocked. Ignore the red Vercel ✗ on PRs; the **CI check** is what matters. |
+| The **owner** merges with **"Create a merge commit"** | ✅ Yes. The merge commit is the owner's, so production updates. |
+| The owner merges with **"Squash and merge"** or **"Rebase and merge"** | ❌ Blocked. Both keep the PR author's name on the commit. |
+| A collaborator merges a PR, or pushes straight to `main` | ❌ Blocked. The commit is theirs. |
 
-**Recommendation for this project:**
+**So the rules are:**
 
-- **Make the GitHub repo public.** It's a public event website anyway.
-- Connect it to Vercel under the repo owner's account.
-- Test with one teammate's PR before relying on it. If their previews are blocked, the fallback is in step 5.
+- **Only the owner merges PRs, and always with "Create a merge commit".**
+- Teammates check their work with `npm run dev` locally. There are no preview links on PRs.
+- A commit containing an extra `Co-authored-by:` line from someone who isn't the owner, such as one added by an AI coding tool, may be blocked too. This doesn't matter when the owner merges with a merge commit, because Vercel deploys the merge commit itself.
 
-> Note: commits containing extra `Co-authored-by:` lines, such as those added by AI coding tools, have been reported to trigger the same "author doesn't have access" block on Hobby. Keep commit authors simple.
+### If a deploy is blocked anyway
+
+The owner can start it by hand: in the Vercel dashboard, open the project, go to **Deployments**, and either **Redeploy** the latest one or use **Create Deployment** and pick `main`. Vercel treats it as the owner's action.
+
+### Want preview links for everyone?
+
+Two ways to lift the limit:
+
+- **Make the GitHub repo public** (Settings → General → Danger Zone → Change visibility). Vercel's author check works differently for public repos. It's a public event website anyway. Test it once with a teammate's PR.
+- **Upgrade the owner's Vercel account to Pro** (paid) and add teammates as members.
+
+If either is done, the "owner merges" rule can be relaxed, and this file should be updated.
 
 ---
 
 ## Setup (one time, done by the repo owner)
 
-1. **Sign in to Vercel.** Go to https://vercel.com and sign up or log in **with the GitHub account that owns the repo**.
+1. **Sign in to Vercel.** Go to https://vercel.com and sign up or log in **with the GitHub account that owns the repo**. Collaborators can't connect someone else's repo.
 
 2. **Import the repo.** Click **Add New… → Project** and pick `hacksite`. If it isn't listed, click "Adjust GitHub App Permissions" and grant access to that repo.
 
@@ -39,22 +50,17 @@ Vercel's free **Hobby** plan is built for one person, so check this before setti
 
 4. **Deploy.** Click **Deploy**. In about a minute you get a production URL like `hacksite-xxxx.vercel.app`. Add it to the repo's "About" box on GitHub.
 
-5. **Test a preview.** Have a teammate open a small PR, then check the PR on GitHub:
-   - ✅ A **Vercel bot comment** with a "Visit Preview" link appears. You're done.
-   - ❌ It says the deployment was **blocked**. You have three options:
-     - make the repo public, if it isn't already
-     - start a Pro trial
-     - fall back to having the owner trigger preview builds manually: in the Vercel dashboard, use **Deployments → Create Deployment**, then pick the branch
-
 ## How it works day to day
 
 | Action | Result |
 | --- | --- |
-| Open or update a PR | Vercel builds a **preview** at a unique URL and comments it on the PR |
-| Merge into `main` | Vercel rebuilds the **production** site |
-| Build fails | The Vercel check on the PR shows ✗. Click "Details" to see the log. |
+| Open or update a PR | GitHub Actions runs **CI / check** (lint + build). Vercel's preview is blocked (see above). |
+| Owner merges with "Create a merge commit" | Vercel rebuilds the **production** site |
+| Vercel build fails | The Vercel check on that commit shows ✗. The owner can click "Details" to see the log. |
 
-GitHub Actions (`.github/workflows/ci.yml`) also runs lint and build on every PR, separately from Vercel. That means even PRs without a preview get checked.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint and build on every PR and every push to `main`, separately from Vercel. A green **check** means the code lints and builds, which is the same build Vercel runs.
+
+> The repo uses **SHA-256 commit IDs** (64 characters long instead of the usual 40). That's why CI checks out the code with plain `git clone` instead of `actions/checkout`, which can't fetch SHA-256 commits. Don't switch it back.
 
 ## Recommended GitHub settings (repo owner)
 
@@ -66,6 +72,6 @@ On **Settings → Branches → Add branch ruleset** (or "branch protection rule"
 
 Also:
 
-- On **Settings → General → Pull Requests**, allow only **"Squash merging"**. This gives one clean commit per PR.
+- On **Settings → General → Pull Requests**, allow **"merge commits"** and turn off "squash merging" and "rebase merging". Squashed or rebased commits keep the PR author's name, so Vercel won't deploy them.
 - Edit `.github/CODEOWNERS` with real GitHub usernames, so the right person is auto-requested for review.
 - Under **Settings → Collaborators**, add team members with **Write** access.

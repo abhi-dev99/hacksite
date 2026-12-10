@@ -5,7 +5,7 @@
 <!-- Which folder? e.g. src/sections/FAQ -->
 
 ## Preview
-<!-- Vercel adds a preview link to this PR automatically (if set up). Paste a screenshot too. -->
+<!-- No Vercel preview on PRs (private repo, free plan), so paste a screenshot from `npm run dev`. -->
 
 ## Checklist
 - [ ] I only changed files inside my section folder (or I explained why below)
