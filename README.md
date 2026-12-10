@@ -68,7 +68,7 @@ hacksite/
 ├─ public/                 files served as-is (favicon)
 ├─ .github/                CI checks, PR template, code owners
 ├─ CONTRIBUTING.md         ⭐ how to contribute (read this!)
-└─ docs/DEPLOYMENT.md      Vercel setup and merge rules
+└─ docs/DEPLOYMENT.md      Vercel setup and preview links
 ```
 
 ### Who owns what
@@ -122,8 +122,8 @@ The theme is **Money Heist**: dark backgrounds, crimson red accents, off-white t
 
 ## 🤝 Contributing
 
-Read **[CONTRIBUTING.md](CONTRIBUTING.md)**. It covers the full workflow, from making a branch to opening a pull request and getting it merged.
+Read **[CONTRIBUTING.md](CONTRIBUTING.md)**. It covers the full workflow, from making a branch to opening a pull request and getting a preview link.
 
 ## 🌐 Deployment
 
-The site deploys on **Vercel** from the repo owner's account. Because the repo is private and on Vercel's free plan, **only the owner (abhi-dev99) merges PRs, using "Create a merge commit"**, and PRs don't get preview links. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+The site deploys on **Vercel**. Every pull request gets a **preview link** to its own live version of the site, and merging into `main` updates the production site. The repo is **public** so this works for the whole team on Vercel's free plan: never commit passwords, keys or hackathon challenge material. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.

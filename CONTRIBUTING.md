@@ -89,15 +89,14 @@ GitHub will print a link. Open it, or go to the repo page and click **"Compare &
 
 - Fill in the PR template. It's a short checklist.
 - Wait for the **CI check** (✓ or ✗). It runs lint and build automatically.
-- **Ignore a red ✗ from Vercel on your PR.** The repo is private and Vercel's free plan only builds the owner's commits, so previews of your PR are blocked. The **CI check** is what tells you your code is fine. To see your changes, run `npm run dev` locally. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Wait for the **Vercel check**. When it's done, a Vercel bot comment with a **preview link** appears on the PR: your version of the whole site, live. Share it with your team and paste it in the PR description.
+- If the Vercel check shows ✗, click **Details** to see the build log. If CI is green but Vercel says the deployment was **blocked**, tell the integration manager. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ### 6. Review and merge
 
 - The integration manager (or the code owner) reviews it.
 - If changes are requested, keep committing on the **same branch** and push again. The PR updates automatically.
-- Once it's approved and CI is green, **the repo owner (abhi-dev99) merges it**, using **"Create a merge commit"**.
-  - **Don't merge it yourself, and don't use "Squash and merge" or "Rebase and merge".** Vercel only puts a commit on the live site if the owner is its author. A merge commit made by the owner is credited to him, so it deploys. Squash and rebase keep the PR author's name, so Vercel blocks them, even when the owner clicks the button.
-  - If a deploy is blocked anyway, the owner can start it by hand from the Vercel dashboard. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Once it's approved and CI is green, the integration manager merges it, using **"Squash and merge"** to keep history clean. Merging into `main` updates the live site automatically.
 
 ### 7. Clean up and start the next task
 
