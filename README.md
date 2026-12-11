@@ -4,7 +4,7 @@ The website for the hackathon organised by **MLSC VIT Pune** and **CCEW MLSC Pun
 
 The site is **one page made of sections** (Hero, About, Challenges, Timeline, Prizes, Sponsors, Team, FAQ). **Each team owns one section folder**, so people rarely touch the same files and merging stays easy.
 
-Built with **React + Vite**, using plain CSS.
+Built with **React + Vite**. Sections use plain CSS, and **Tailwind CSS 4** is also set up (the Tracks and FAQ sections use it).
 
 ---
 
@@ -25,7 +25,8 @@ Open **http://localhost:5173/**. The page reloads by itself every time you save 
 
 | URL | Shows |
 | --- | --- |
-| `http://localhost:5173/` | The full website |
+| `http://localhost:5173/` | The full website (starts with the vault intro) |
+| `http://localhost:5173/?entered=1` | The full website, skipping the intro |
 | `http://localhost:5173/?section=faq` | **Only your section**, so you don't have to scroll |
 | `http://localhost:5173/?section` | A list of all sections |
 
