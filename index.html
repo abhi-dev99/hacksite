@@ -7,6 +7,22 @@
     <meta name="theme-color" content="#0b0b0d" />
     <meta name="description" content="Hackathon by MLSC VIT Pune and CCEW MLSC Pune." />
     <title>Hackathon · MLSC VIT Pune × CCEW MLSC Pune</title>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has("section")) return;
+        var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+        var isReload = nav && nav.type === "reload";
+        var entered = false;
+        try {
+          entered = sessionStorage.getItem("vaultIntroEntered") === "1";
+          sessionStorage.removeItem("vaultIntroEntered");
+        } catch (_err) {}
+        if (isReload || !entered) {
+          window.location.replace("/intro.html");
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

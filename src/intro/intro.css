@@ -1,0 +1,368 @@
+:root {
+  --intro-bg: #101112;
+  --intro-surface: #18191c;
+  --intro-text: #f5f1ed;
+  --intro-muted: #a1a1aa;
+  --intro-dim: #6b6b74;
+  --intro-border: rgb(245 241 237 / 0.16);
+  --intro-accent: #e63946;
+  --intro-accent-deep: #c8102e;
+  --intro-font-display: "Bebas Neue", Impact, sans-serif;
+  --intro-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --intro-font-body: "Archivo", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--intro-bg);
+  color: var(--intro-text);
+  font-family: var(--intro-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.intro-app {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--intro-bg);
+  user-select: none;
+  touch-action: none;
+}
+
+/* ── Stage & double-buffered video stack ─────────────────── */
+.intro-stage {
+  position: absolute;
+  inset: 0;
+  background: var(--intro-bg);
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.intro-poster-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--intro-bg);
+}
+
+.intro-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.intro-video {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  background: transparent;
+  will-change: opacity;
+}
+
+.intro-video.is-active {
+  opacity: 1;
+}
+
+.intro-app.is-reduced-motion .intro-video {
+  display: none;
+}
+
+/* Fallback placeholder card if a video or poster fails to load */
+.intro-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  place-items: center;
+  padding: 2rem;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(200 16 46 / 0.16), transparent 62%),
+    var(--intro-bg);
+}
+
+.intro-fallback.is-visible {
+  display: grid;
+}
+
+.intro-fallback-card {
+  width: min(28rem, 100%);
+  padding: 2rem 2.25rem;
+  background: var(--intro-surface);
+  border: 1px solid var(--intro-border);
+  border-left: 3px solid var(--intro-accent);
+  text-align: left;
+}
+
+.intro-fallback-num {
+  margin: 0;
+  font-family: var(--intro-font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--intro-accent);
+}
+
+.intro-fallback-title {
+  margin: 0.5rem 0 0;
+  font-family: var(--intro-font-display);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--intro-text);
+}
+
+/* Subtle cinematic vignette for HUD legibility */
+.intro-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(16 17 18 / 0.55) 0%, transparent 24%),
+    linear-gradient(to top, rgb(16 17 18 / 0.82) 0%, rgb(16 17 18 / 0.28) 28%, transparent 52%);
+}
+
+/* ── HUD overlay ─────────────────────────────────────────── */
+.intro-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.intro-hud-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.intro-skip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--intro-border);
+  background: rgb(16 17 18 / 0.84);
+  color: var(--intro-text);
+  font-family: var(--intro-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.intro-skip:hover {
+  border-color: var(--intro-accent);
+  background: rgb(200 16 46 / 0.22);
+}
+
+.intro-skip:focus-visible,
+.intro-btn:focus-visible {
+  outline: 2px solid var(--intro-accent);
+  outline-offset: 3px;
+}
+
+/* ── Captions ────────────────────────────────────────────── */
+.intro-captions {
+  position: relative;
+  align-self: center;
+  text-align: center;
+  max-width: min(46rem, 92vw);
+  margin: auto 0;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 420ms ease,
+    transform 420ms ease;
+}
+
+.intro-captions.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-caption-kicker {
+  margin: 0;
+  font-family: var(--intro-font-mono);
+  font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--intro-accent);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.8);
+}
+
+.intro-caption-main {
+  margin: 0.4rem 0 0;
+  font-family: var(--intro-font-display);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 11vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--intro-text);
+  text-shadow: 0 6px 28px rgb(0 0 0 / 0.85);
+}
+
+.intro-caption-main--solo {
+  margin: 0;
+  font-size: clamp(2.4rem, 7.5vw, 5.2rem);
+  line-height: 0.96;
+}
+
+.intro-caption-sub {
+  margin: 0.9rem 0 0;
+  font-family: var(--intro-font-mono);
+  font-size: clamp(0.72rem, 1.3vw, 0.82rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--intro-muted);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.85);
+}
+
+/* ── Bottom HUD bar (left-aligned so bottom-right stays empty) ── */
+.intro-hud-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  max-width: min(26rem, 100%);
+}
+
+.intro-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.intro-counter {
+  margin: 0;
+  font-family: var(--intro-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--intro-muted);
+}
+
+.intro-title {
+  margin: 0;
+  font-family: var(--intro-font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--intro-text);
+}
+
+.intro-segments {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+  max-width: 18rem;
+}
+
+.intro-segment {
+  flex: 1 1 0;
+  height: 3px;
+  background: rgb(245 241 237 / 0.22);
+  transition: background-color 240ms ease;
+}
+
+.intro-segment.is-active {
+  background: var(--intro-accent);
+}
+
+.intro-controls {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.intro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--intro-border);
+  background: rgb(16 17 18 / 0.84);
+  color: var(--intro-text);
+  font-family: var(--intro-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.intro-btn:hover:not(:disabled) {
+  border-color: var(--intro-accent);
+  background: rgb(200 16 46 / 0.22);
+}
+
+.intro-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.intro-btn[aria-pressed="true"] {
+  border-color: var(--intro-accent);
+  color: var(--intro-accent);
+}
+
+@media (max-width: 640px) {
+  .intro-hud-bottom {
+    gap: 0.75rem;
+  }
+
+  .intro-controls {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-video,
+  .intro-captions,
+  .intro-segment,
+  .intro-skip,
+  .intro-btn {
+    transition: none !important;
+  }
+}
