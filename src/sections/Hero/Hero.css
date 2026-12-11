@@ -215,6 +215,40 @@
 /* ── Primary CTA button ──────────────────────────────────── */
 .hero-actions {
   margin-top: clamp(1.6rem, 2.8vh, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.hero-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: clamp(0.85rem, 1.1vw, 1.18rem) clamp(1.25rem, 1.8vw, 1.75rem);
+  border-radius: 8px;
+  border: 1px solid rgb(245 239 236 / 0.24);
+  background: rgb(14 14 17 / 0.72);
+  backdrop-filter: blur(8px);
+  color: rgb(245 239 236 / 0.92);
+  font-family: var(--f-mono);
+  font-size: clamp(0.74rem, 0.88vw, 0.86rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 200ms ease,
+    color 200ms ease;
+}
+
+.hero-replay-btn:hover {
+  border-color: #ff2a36;
+  background: rgb(200 16 46 / 0.22);
+  color: #ffffff;
+  transform: translateY(-2px);
 }
 
 .hero-cta {

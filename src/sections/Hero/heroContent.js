@@ -10,15 +10,16 @@ export const heroContent = {
     label: "Register Now",
     href: "#register",
   },
+  replayLabel: "Replay Intro",
   stats: [
     { id: "duration", icon: "calendar", prefix: "", value: "24 Hours" },
     { id: "team", icon: "users", prefix: "Team Size", value: "2 – 4" },
-    { id: "tracks", icon: "code", prefix: "Multiple", value: "Tracks" },
+    { id: "tracks", icon: "code", prefix: "", value: "3 Tracks" },
     { id: "prizes", icon: "trophy", prefix: "Exciting", value: "Prizes" },
   ],
   scrollExplore: {
     label: "Scroll to Explore",
-    targetId: "about",
+    targetId: "tracks",
   },
   media: {
     backdrop: {

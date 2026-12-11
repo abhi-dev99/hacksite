@@ -5,30 +5,41 @@ import { createHud } from "./hud.mjs";
 import { createGestures } from "./gestures.mjs";
 import { createController } from "./controller.mjs";
 
-const appRoot = document.getElementById("intro-app");
+/**
+ * Mounts the full 8-scene intro engine inside `appRoot`.
+ * Returns a cleanup function so it can run seamlessly inside React (`IntroOverlay`)
+ * or standalone on `/intro.html`.
+ */
+export function mountIntro(appRoot, { onEnterSite } = {}) {
+  if (!appRoot || scenes.length === 0) return () => {};
 
-if (appRoot && scenes.length > 0) {
+  appRoot.replaceChildren();
+
   let controller;
+  let exited = false;
 
   const enterSite = () => {
-    try {
-      sessionStorage.setItem("vaultIntroEntered", "1");
-    } catch {
-      // Ignore storage errors in restricted contexts
+    if (exited) return;
+    exited = true;
+    if (typeof onEnterSite === "function") {
+      onEnterSite();
+    } else {
+      window.location.assign("/?entered=1");
     }
-    window.location.assign("/");
   };
+
+  const player = createPlayer(appRoot, {
+    onMutedFallback: (isMuted) => controller?.setMuted(isMuted),
+  });
 
   const hud = createHud(appRoot, scenes, {
     captionsEnabled: CAPTIONS_ENABLED,
     onPrev: () => controller?.previous(performance.now()),
-    onNext: () => controller?.next(performance.now()),
+    onNext: () => controller?.next(performance.now(), { bypassFinaleGuard: true }),
+    onSelectScene: (idx) => controller?.goTo(idx, performance.now()),
     onToggleSound: () => controller?.toggleSound(),
     onSkip: enterSite,
-  });
-
-  const player = createPlayer(appRoot, {
-    onMutedFallback: (isMuted) => controller?.setMuted(isMuted),
+    onJoin: enterSite,
   });
 
   controller = createController({ scenes, player, hud, onFinaleNext: enterSite });
@@ -67,9 +78,19 @@ if (appRoot && scenes.length > 0) {
   });
   void computeTotalTransitionTime(scenes);
 
-  window.addEventListener("beforeunload", () => {
+  return () => {
     gestures.destroy();
     hud.destroy();
     player.destroy();
-  });
+    appRoot.replaceChildren();
+  };
+}
+
+// Standalone entry point for /intro.html
+if (typeof document !== "undefined") {
+  const standaloneRoot = document.getElementById("intro-app");
+  if (standaloneRoot) {
+    const destroy = mountIntro(standaloneRoot);
+    window.addEventListener("beforeunload", destroy);
+  }
 }

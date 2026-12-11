@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Calendar, Code2, Trophy, Users } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Calendar, Code2, RotateCcw, Trophy, Users } from "lucide-react";
 import { useReducedMotion } from "../Timeline/components/useReducedMotion";
 import { heroContent } from "./heroContent";
 import { cancelRevealSound, playRevealSound } from "./revealSound";
@@ -23,7 +23,11 @@ function readIntroSeen() {
 /**
  * HERO section → appears at #home, preview at /?section=home
  */
-export default function Hero() {
+export default function Hero({
+  onReplayIntro,
+  skipBlackCover = false,
+  isActive = true,
+} = {}) {
   const reducedMotion = useReducedMotion();
   const [speedFactor] = useState(() => (readIntroSeen() ? 0.6 : 1));
   const [isMobile, setIsMobile] = useState(() =>
@@ -71,7 +75,7 @@ export default function Hero() {
 
   // Play spotlight reveal audio on initial full-speed visit; stop on hide/unmount
   useEffect(() => {
-    if (reducedMotion || speedFactor < 1) return undefined;
+    if (!isActive || reducedMotion || speedFactor < 1) return undefined;
 
     playRevealSound();
     const onVisibility = () => {
@@ -83,11 +87,11 @@ export default function Hero() {
       document.removeEventListener("visibilitychange", onVisibility);
       cancelRevealSound();
     };
-  }, [reducedMotion, speedFactor]);
+  }, [isActive, reducedMotion, speedFactor]);
 
   // Drop will-change after reveal completes and mark intro seen for repeat visits
   useEffect(() => {
-    if (reducedMotion) return undefined;
+    if (!isActive || reducedMotion) return undefined;
 
     const totalMs = Math.round(1900 * speedFactor);
     const timer = setTimeout(() => {
@@ -100,7 +104,7 @@ export default function Hero() {
     }, totalMs);
 
     return () => clearTimeout(timer);
-  }, [reducedMotion, speedFactor]);
+  }, [isActive, reducedMotion, speedFactor]);
 
   const handleExplore = () => {
     const nextSection = document.getElementById(heroContent.scrollExplore.targetId);
@@ -136,7 +140,7 @@ export default function Hero() {
         <div className="hero-scrim" />
       </div>
 
-      {!reducedMotion ? <div className="hero-black-cover" aria-hidden="true" /> : null}
+      {!reducedMotion && !skipBlackCover ? <div className="hero-black-cover" aria-hidden="true" /> : null}
 
       <div className="hero-inner">
         <div className="hero-copy">
@@ -167,6 +171,16 @@ export default function Hero() {
               <span>{heroContent.cta.label}</span>
               <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden="true" />
             </a>
+            {typeof onReplayIntro === "function" && (
+              <button
+                type="button"
+                className="hero-replay-btn"
+                onClick={onReplayIntro}
+              >
+                <RotateCcw size={15} strokeWidth={2.1} aria-hidden="true" />
+                <span>{heroContent.replayLabel}</span>
+              </button>
+            )}
           </div>
         </div>
 

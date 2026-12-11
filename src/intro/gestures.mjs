@@ -1,14 +1,16 @@
 /**
  * Input gesture detector for the cinematic intro.
- * Emits "next" and "previous" for wheel, touch swipe, and keyboard navigation.
+ * Emits "next" and "previous" for wheel (~750ms debounce), touch swipe, and keyboard navigation.
  */
 export function createGestures(targetElement, onAction) {
-  const WHEEL_THRESHOLD = 60;
+  const WHEEL_THRESHOLD = 45;
+  const WHEEL_DEBOUNCE_MS = 750;
   const TOUCH_THRESHOLD = 50;
   const WHEEL_RESET_MS = 240;
 
   let wheelAccum = 0;
   let wheelResetTimer = 0;
+  let lastWheelEmitTime = 0;
   let touchStartY = null;
   let touchStartX = null;
   let touchIgnored = false;
@@ -25,6 +27,12 @@ export function createGestures(targetElement, onAction) {
 
   const onWheel = (e) => {
     e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheelEmitTime < WHEEL_DEBOUNCE_MS) {
+      resetWheel();
+      return;
+    }
+
     const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
     const dy = e.deltaY * scale;
     if (!dy) return;
@@ -38,9 +46,11 @@ export function createGestures(targetElement, onAction) {
     wheelResetTimer = setTimeout(resetWheel, WHEEL_RESET_MS);
 
     if (wheelAccum >= WHEEL_THRESHOLD) {
+      lastWheelEmitTime = now;
       resetWheel();
       emit("next");
     } else if (wheelAccum <= -WHEEL_THRESHOLD) {
+      lastWheelEmitTime = now;
       resetWheel();
       emit("previous");
     }
@@ -84,13 +94,13 @@ export function createGestures(targetElement, onAction) {
 
     const isInteractive = Boolean(e.target?.closest?.("button, a, input, select, textarea"));
 
-    if (e.key === "ArrowDown" || e.key === "PageDown") {
+    if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown") {
       e.preventDefault();
       emit("next");
     } else if ((e.code === "Space" || e.key === " ") && !isInteractive) {
       e.preventDefault();
       emit("next");
-    } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "PageUp") {
       e.preventDefault();
       emit("previous");
     }

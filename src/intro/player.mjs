@@ -14,6 +14,9 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
   const stage = document.createElement("div");
   stage.className = "intro-stage";
 
+  const stageMedia = document.createElement("div");
+  stageMedia.className = "intro-stage-media";
+
   const posterLayer = document.createElement("div");
   posterLayer.className = "intro-poster-layer";
   const posterImg = document.createElement("img");
@@ -40,6 +43,51 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
   const slotA = createSlot();
   const slotB = createSlot();
 
+  stageMedia.append(posterLayer, slotA, slotB);
+
+  const finaleAmbientGlow = document.createElement("div");
+  finaleAmbientGlow.className = "intro-finale-ambient-glow";
+  finaleAmbientGlow.setAttribute("aria-hidden", "true");
+
+  const finaleMotes = document.createElement("div");
+  finaleMotes.className = "intro-finale-motes";
+  finaleMotes.setAttribute("aria-hidden", "true");
+  const MOTE_CONFIGS = [
+    { x: "18%", y: "78%", size: 3, dur: "6.4s", delay: "0s" },
+    { x: "23%", y: "66%", size: 2, dur: "7.8s", delay: "1.1s" },
+    { x: "28%", y: "84%", size: 3, dur: "5.8s", delay: "0.4s" },
+    { x: "32%", y: "58%", size: 2, dur: "7.2s", delay: "2.3s" },
+    { x: "36%", y: "74%", size: 3, dur: "6.5s", delay: "0.9s" },
+    { x: "40%", y: "62%", size: 2, dur: "8.2s", delay: "2.0s" },
+    { x: "44%", y: "82%", size: 4, dur: "6.9s", delay: "0.8s" },
+    { x: "47%", y: "70%", size: 2, dur: "7.4s", delay: "1.7s" },
+    { x: "50%", y: "86%", size: 3, dur: "6.1s", delay: "0.3s" },
+    { x: "53%", y: "60%", size: 2, dur: "7.9s", delay: "2.4s" },
+    { x: "56%", y: "76%", size: 3, dur: "6.6s", delay: "1.3s" },
+    { x: "59%", y: "66%", size: 2, dur: "8.5s", delay: "0.6s" },
+    { x: "63%", y: "80%", size: 3, dur: "7.1s", delay: "1.9s" },
+    { x: "67%", y: "54%", size: 2, dur: "7.5s", delay: "2.8s" },
+    { x: "71%", y: "72%", size: 3, dur: "6.8s", delay: "2.2s" },
+    { x: "75%", y: "84%", size: 2, dur: "8.0s", delay: "1.5s" },
+    { x: "79%", y: "64%", size: "3", dur: "6.3s", delay: "0.7s" },
+    { x: "83%", y: "76%", size: 2, dur: "7.7s", delay: "2.6s" },
+    { x: "42%", y: "48%", size: 2, dur: "6.9s", delay: "1.4s" },
+    { x: "54%", y: "46%", size: 3, dur: "7.3s", delay: "0.2s" },
+    { x: "61%", y: "50%", size: 2, dur: "8.1s", delay: "3.0s" },
+    { x: "48%", y: "56%", size: 3, dur: "6.7s", delay: "1.8s" },
+  ];
+  MOTE_CONFIGS.forEach((mote) => {
+    const span = document.createElement("span");
+    span.className = "intro-mote";
+    span.style.left = mote.x;
+    span.style.top = mote.y;
+    span.style.width = `${mote.size}px`;
+    span.style.height = `${mote.size}px`;
+    span.style.setProperty("--mote-dur", mote.dur);
+    span.style.setProperty("--mote-delay", mote.delay);
+    finaleMotes.appendChild(span);
+  });
+
   const fallback = document.createElement("div");
   fallback.className = "intro-fallback";
   fallback.setAttribute("role", "status");
@@ -56,7 +104,11 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
   vignette.className = "intro-vignette";
   vignette.setAttribute("aria-hidden", "true");
 
-  stage.append(posterLayer, slotA, slotB, fallback, vignette);
+  const cornerVignette = document.createElement("div");
+  cornerVignette.className = "intro-corner-vignette";
+  cornerVignette.setAttribute("aria-hidden", "true");
+
+  stage.append(stageMedia, finaleAmbientGlow, finaleMotes, fallback, vignette, cornerVignette);
   rootElement.appendChild(stage);
 
   let activeSlot = slotA;
@@ -134,6 +186,10 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
       passDurationMs,
     });
     passMetrics.length = 0;
+  };
+
+  const setFinaleAlive = (alive) => {
+    stage.classList.toggle("is-finale-alive", Boolean(alive) && !reducedMotion);
   };
 
   const showFallback = (scene) => {
@@ -405,10 +461,22 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
    * - Calls onWake() at ~400ms before clip end.
    * - Resolves at ~250ms before clip end to trigger the ~250ms handoff crossfade.
    */
-  const watchTransitionClip = (video, { wakeBeforeSec = 0.4, fadeBeforeSec = 0.25, onWake } = {}) =>
+  const watchTransitionClip = (
+    video,
+    {
+      wakeBeforeSec = 0.4,
+      fadeBeforeSec = 0.25,
+      revealAtRatio = null,
+      slowMoFromRatio = null,
+      slowMoTargetRate = 0.55,
+      onWake,
+      onRevealProgress,
+    } = {},
+  ) =>
     new Promise((resolve) => {
       let settled = false;
       let woken = false;
+      let revealed = false;
       let handle = 0;
       const useRvfc = typeof video.requestVideoFrameCallback === "function";
 
@@ -418,13 +486,21 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
         onWake?.();
       };
 
+      const triggerReveal = () => {
+        if (revealed) return;
+        revealed = true;
+        onRevealProgress?.();
+      };
+
       const finish = () => {
         if (settled) return;
         settled = true;
+        triggerReveal();
         triggerWake();
         clearTimeout(safetyTimer);
         video.removeEventListener("ended", finish);
         video.removeEventListener("error", finish);
+        video.removeEventListener("timeupdate", onTimeUpdate);
         if (handle) {
           if (useRvfc && typeof video.cancelVideoFrameCallback === "function") {
             try {
@@ -439,20 +515,43 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
         resolve();
       };
 
-      const tick = () => {
-        if (settled) return;
+      const checkProgress = () => {
+        if (settled) return false;
         const dur = video.duration;
         const cur = video.currentTime;
         if (Number.isFinite(dur) && dur > 0.5) {
+          const ratio = cur / dur;
+          if (!revealed && revealAtRatio !== null && ratio >= revealAtRatio) {
+            triggerReveal();
+          }
+          if (slowMoFromRatio !== null && ratio >= slowMoFromRatio) {
+            const span = Math.max(0.05, 0.96 - slowMoFromRatio);
+            const t = Math.min(1, Math.max(0, (ratio - slowMoFromRatio) / span));
+            const eased = t * t * (3 - 2 * t);
+            video.playbackRate = Math.max(
+              slowMoTargetRate,
+              1 - eased * (1 - slowMoTargetRate),
+            );
+          }
           const remaining = dur - cur;
           if (!woken && remaining <= wakeBeforeSec) {
             triggerWake();
           }
           if (remaining <= fadeBeforeSec) {
             finish();
-            return;
+            return true;
           }
         }
+        return false;
+      };
+
+      const onTimeUpdate = () => {
+        checkProgress();
+      };
+
+      const tick = () => {
+        if (settled) return;
+        if (checkProgress()) return;
         if (video.ended) {
           finish();
           return;
@@ -470,9 +569,10 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
       };
 
       const rawDur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 10;
-      const safetyTimer = setTimeout(finish, rawDur * 1000 + 500);
+      const safetyTimer = setTimeout(finish, (rawDur / slowMoTargetRate) * 1000 + 1200);
       video.addEventListener("ended", finish);
       video.addEventListener("error", finish);
+      video.addEventListener("timeupdate", onTimeUpdate);
       scheduleNext();
     });
 
@@ -630,6 +730,7 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
     clearArmState();
     const token = ++opToken;
     currentScene = scene;
+    setFinaleAlive(Boolean(scene?.finale));
     hideFallback();
 
     const deferPosterSwap = !reducedMotion && Boolean(fromScene?.finale || (fromScene && !fromScene.hold));
@@ -743,14 +844,43 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
     }
   };
 
+  const continueHold = async (
+    scene,
+    { armNextTransition = false, seamlessLoop = false } = {},
+  ) => {
+    const token = ++opToken;
+    currentScene = scene;
+    hideFallback();
+
+    if (reducedMotion || scene.finale || !scene.hold) {
+      return;
+    }
+
+    // Keep activeSlot playing continuously; switch standbySlot between arming and seamless looping
+    if (armNextTransition) {
+      stopHoldLoop();
+      activeSlot.loop = true;
+      armTransition(scene, token);
+    } else if (seamlessLoop) {
+      clearArmState();
+      startSeamlessHoldLoop(scene, token);
+    }
+  };
+
   const playTransition = async (
     fromScene,
     toScene,
-    { gestureTime = performance.now(), armNextTransition = false, isLastTarget = false } = {},
+    {
+      gestureTime = performance.now(),
+      armNextTransition = false,
+      isLastTarget = false,
+      onRevealProgress = null,
+    } = {},
   ) => {
     stopHoldLoop();
     const token = ++opToken;
     currentScene = fromScene;
+    setFinaleAlive(false);
 
     if (reducedMotion) {
       clearArmState();
@@ -877,12 +1007,24 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
       await safePlay(nextHoldSlot, { forceMuted: true });
     };
 
-    // 3. Wake next hold at ~400ms before clip end; trigger fade at ~250ms before clip end
+    // 3. Wake next hold at ~400ms before clip end; trigger fade at ~250ms before clip end.
+    // Trigger incoming text reveal at ~58% clip progress so Scene 02-04 land with camera motion;
+    // on Scene 04, ease playbackRate 1.0 -> 0.55 after 65% and start continuous Ken Burns drift.
     await watchTransitionClip(transitionSlot, {
       wakeBeforeSec: 0.4,
-      fadeBeforeSec: 0.25,
+      fadeBeforeSec: isPosterFinale ? 0.35 : 0.25,
+      revealAtRatio: 0.58,
+      slowMoFromRatio: isPosterFinale ? 0.65 : null,
+      slowMoTargetRate: 0.55,
       onWake: () => {
         void wakeNextHold();
+      },
+      onRevealProgress: () => {
+        if (token !== opToken) return;
+        if (isPosterFinale) {
+          setFinaleAlive(true);
+        }
+        onRevealProgress?.();
       },
     });
     if (token !== opToken) return;
@@ -896,7 +1038,7 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
         hideFallback();
       }
       const clipQuality = getQuality(transitionSlot);
-      const { crossfadeStart, crossfadeEnd } = await fadeOutToPoster(transitionSlot, 250);
+      const { crossfadeStart, crossfadeEnd } = await fadeOutToPoster(transitionSlot, 450);
       if (token !== opToken) return;
 
       logHandoff({
@@ -1001,7 +1143,9 @@ export function createPlayer(rootElement, { onMutedFallback } = {}) {
 
   return {
     showHold,
+    continueHold,
     playTransition,
+    setFinaleAlive,
     setMuted,
     isReducedMotion: () => reducedMotion,
     destroy,
