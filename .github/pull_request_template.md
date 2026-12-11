@@ -5,7 +5,7 @@
 <!-- Which folder? e.g. src/sections/FAQ -->
 
 ## Preview
-<!-- Vercel adds a preview link to this PR automatically (if set up). Paste a screenshot too. -->
+<!-- Vercel comments a preview link on this PR automatically. Paste it here, plus a screenshot. -->
 
 ## Checklist
 - [ ] I only changed files inside my section folder (or I explained why below)

@@ -126,4 +126,4 @@ Read **[CONTRIBUTING.md](CONTRIBUTING.md)**. It covers the full workflow, from m
 
 ## 🌐 Deployment
 
-The site is meant to deploy on **Vercel**, with automatic preview links for pull requests. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+The site deploys on **Vercel**. Every pull request gets a **preview link** to its own live version of the site, and merging into `main` updates the production site. The repo is **public** so this works for the whole team on Vercel's free plan: never commit passwords, keys or hackathon challenge material. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
