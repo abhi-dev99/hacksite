@@ -1,56 +1,71 @@
-import React, { useState } from 'react';
-import Navbar from './components/Navbar';
-import HideoutFaqScene from './components/HideoutFaqScene';
-import ClasificadoDossierStage from './components/ClasificadoDossierStage';
-import TimeGreaterThanMoney from './components/TimeGreaterThanMoney';
-import Footer from './components/Footer';
-import RegisterModal from './components/RegisterModal';
+import { useCallback, useEffect, useRef, useState } from "react";
+import IntroOverlay from "./components/IntroOverlay/IntroOverlay";
+import SectionPreview from "./site/SectionPreview";
+import Site from "./site/Site";
 
+const EXIT_TRANSITION_MS = 910;
+const REPLAY_FADE_MS = 400;
+
+/**
+ * Routing without a router library, using the URL's ?query:
+ *
+ *   /                    → Intro overlay + 900ms Vault-to-Home transition (#home)
+ *   /?section=timeline   → ONE section on its own (for building/testing it)
+ *   /?section            → list of all sections
+ */
 export default function App() {
-  const [caseFileOpen, setCaseFileOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [registerOpen, setRegisterOpen] = useState(false);
+  const params = new URLSearchParams(window.location.search);
+  const isSectionPreview = params.has("section");
 
-  const scrollToFile = () => {
-    const el = document.getElementById('clasificado-file');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const [introPhase, setIntroPhase] = useState(() => {
+    if (isSectionPreview) return "hidden";
+    return params.get("entered") === "1" ? "hidden" : "active";
+  });
+
+  const phaseTimerRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(phaseTimerRef.current);
+    };
+  }, []);
+
+  const handleEnterSite = useCallback(() => {
+    setIntroPhase((prev) => {
+      if (prev !== "active" && prev !== "entering") return prev;
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const duration = reduced ? 40 : EXIT_TRANSITION_MS;
+      window.scrollTo({ top: 0, behavior: "auto" });
+      clearTimeout(phaseTimerRef.current);
+      phaseTimerRef.current = window.setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: "auto" });
+        setIntroPhase("hidden");
+      }, duration);
+      return "exiting";
+    });
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const duration = reduced ? 40 : REPLAY_FADE_MS;
+    clearTimeout(phaseTimerRef.current);
+    setIntroPhase("entering");
+    phaseTimerRef.current = window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      setIntroPhase("active");
+    }, duration);
+  }, []);
+
+  if (isSectionPreview) {
+    return <SectionPreview id={params.get("section")} />;
+  }
 
   return (
-    <div className="min-h-screen bg-[#040405] text-[#f6f3ee] relative">
-      <Navbar onOpenRegister={() => setRegisterOpen(true)} />
-
-      <main className="relative z-10">
-        <HideoutFaqScene
-          onOpenRegister={() => setRegisterOpen(true)}
-          onScrollToCaseFiles={scrollToFile}
-        />
-
-        <ClasificadoDossierStage
-          caseFileOpen={caseFileOpen}
-          onSetCaseFileOpen={setCaseFileOpen}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onOpenRegister={() => setRegisterOpen(true)}
-        />
-
-        <TimeGreaterThanMoney
-          onOpenBookFromFooter={() => {
-            setCaseFileOpen(true);
-            setTimeout(scrollToFile, 60);
-          }}
-        />
-      </main>
-
-      <Footer />
-
-      <RegisterModal
-        open={registerOpen}
-        onClose={() => setRegisterOpen(false)}
-      />
-    </div>
+    <>
+      {introPhase !== "hidden" && (
+        <IntroOverlay phase={introPhase} onExitRequest={handleEnterSite} />
+      )}
+      <Site introPhase={introPhase} onReplayIntro={handleReplayIntro} />
+    </>
   );
 }

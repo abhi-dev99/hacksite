@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Owner(s)** | _add your name + GitHub username_ |
+| **Owner(s)** | Swara (@swaraaa20) |
 | **Anchor** | `#faq` |
 | **Preview while building** | http://localhost:5173/?section=faq |
 | **Branch naming** | `section/faq-<what-you-are-doing>` |

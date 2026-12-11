@@ -89,13 +89,14 @@ GitHub will print a link. Open it, or go to the repo page and click **"Compare &
 
 - Fill in the PR template. It's a short checklist.
 - Wait for the **CI check** (✓ or ✗). It runs lint and build automatically.
-- If Vercel is connected, a **preview link** to your version of the site appears on the PR. Share it with your team. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Wait for the **Vercel check**. When it's done, a Vercel bot comment with a **preview link** appears on the PR: your version of the whole site, live. Share it with your team and paste it in the PR description.
+- If the Vercel check shows ✗, click **Details** to see the build log. If CI is green but Vercel says the deployment was **blocked**, tell the integration manager. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ### 6. Review and merge
 
 - The integration manager (or the code owner) reviews it.
 - If changes are requested, keep committing on the **same branch** and push again. The PR updates automatically.
-- Once it's approved and CI is green, the integration manager merges it, using **"Squash and merge"** to keep history clean.
+- Once it's approved and CI is green, the integration manager merges it, using **"Squash and merge"** to keep history clean. Merging into `main` updates the live site automatically.
 
 ### 7. Clean up and start the next task
 

@@ -14,9 +14,9 @@
  */
 
 import Hero from "../sections/Hero/Hero";
-import About from "../sections/About/About";
 import Challenges from "../sections/Challenges/Challenges";
 import Timeline from "../sections/Timeline/Timeline";
+import About from "../sections/About/About";
 import Prizes from "../sections/Prizes/Prizes";
 import Sponsors from "../sections/Sponsors/Sponsors";
 import Team from "../sections/Team/Team";
@@ -24,9 +24,9 @@ import FAQ from "../sections/FAQ/FAQ";
 
 export const sections = [
   { id: "home", label: "Home", nav: false, Component: Hero },
-  { id: "about", label: "About", Component: About },
-  { id: "challenges", label: "Challenges", Component: Challenges },
+  { id: "tracks", label: "Tracks", Component: Challenges },
   { id: "timeline", label: "Timeline", Component: Timeline },
+  { id: "about", label: "About", Component: About },
   { id: "prizes", label: "Prizes", Component: Prizes },
   { id: "sponsors", label: "Sponsors", Component: Sponsors },
   { id: "team", label: "Team", Component: Team },

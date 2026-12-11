@@ -1,8 +1,64 @@
 /* Site shell styles (owner: integration manager) */
 
+.site-shell {
+  min-height: 100%;
+}
+
+.site-shell.is-waiting-intro {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.97);
+  transform-origin: center 20vh;
+}
+
+.site-shell.is-settling {
+  animation: homeRevealSettle 500ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
+  transform-origin: center 20vh;
+  will-change: transform, opacity;
+}
+
+.site-shell.is-replaying {
+  animation: homeReplayFadeOut 400ms ease-in-out forwards;
+  will-change: opacity;
+}
+
+@keyframes homeRevealSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes homeReplayFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-shell.is-settling,
+  .site-shell.is-replaying {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* keeps section headings from hiding under the fixed navbar when jumping to #anchors */
 .site-section {
   scroll-margin-top: var(--nav-h);
+}
+
+.site-section--tracks,
+#tracks,
+#home {
+  scroll-margin-top: 0;
 }
 
 .skip-link {

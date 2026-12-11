@@ -1,1 +1,295 @@
-/* Intel / FAQ section styles. Prefix every class with "faq-" (e.g. .faq-card). */
+/* ─────────────────────────────────────────────────────────────
+   FAQ section styles (by Swara, PR #7), scoped under .faq-root so
+   these class names can't affect other sections. Tailwind utility
+   classes in the components come from the site's Tailwind 4 setup.
+   ───────────────────────────────────────────────────────────── */
+
+.faq-root {
+  --bg: #040405;
+  --surface: #0a090a;
+  --ink: #f6f3ee;
+  --muted: #a8a29c;
+  /* Authentic La Casa de Papel (Money Heist) jumpsuit & title crimson */
+  --red: #b80a14;
+  --red-bright: #dc1420;
+  --red-deep: #7a050b;
+
+  position: relative;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+
+/* her Tailwind 3 config mapped these utilities to custom fonts */
+.faq-root .font-sans {
+  font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+
+.faq-root .font-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.faq-root .font-display {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+}
+/* Condensed Poster Display */
+.faq-root .font-heist-display {
+  font-family: 'Barlow Condensed', Impact, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Heavy Block Stencil Display matching the scene's FREQUENTLY ASKED QUESTIONS */
+.faq-root .font-heist-stencil {
+  font-family: 'Anton', 'Barlow Condensed', Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Distressed weathered text finish — sharpened contrast & authentic Money Heist crimson */
+.faq-root .heist-title-cream {
+  background: linear-gradient(180deg, #ffffff 0%, #f3ece2 56%, #bdb4a9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.96));
+}
+
+.faq-root .heist-title-crimson {
+  background: linear-gradient(180deg, #e81420 0%, #c40c16 50%, #7a050b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 26px rgba(196, 12, 22, 0.58))
+    drop-shadow(0 6px 18px rgba(0, 0, 0, 0.98));
+}
+
+.faq-root .heist-red-box {
+  background-color: #c40c16;
+  color: #ffffff;
+  padding: 0.04em 0.28em;
+  display: inline-block;
+  line-height: 0.94;
+}
+
+/* ================= REFERENCE MONEY HEIST BUTTONS ================= */
+/* Primary: Solid Money Heist Crimson Red, clean rounded-lg, crisp white Title Case text */
+.faq-root .btn-heist-primary,
+.faq-root .btn-casefile-manila {
+  position: relative;
+  background-color: #b80a14;
+  color: #ffffff;
+  border: 1px solid #c9121d;
+  border-radius: 8px;
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  box-shadow: 0 4px 16px rgba(184, 10, 20, 0.34);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.18s ease;
+}
+
+.faq-root .btn-heist-primary:hover,
+.faq-root .btn-casefile-manila:hover {
+  background-color: #cf0e19;
+  border-color: #e61c28;
+  color: #ffffff;
+  box-shadow: 0 6px 22px rgba(207, 14, 25, 0.48);
+  transform: translateY(-1px);
+}
+
+/* Secondary: Dark obsidian fill with crisp thin off-white outline, clean rounded-lg */
+.faq-root .btn-heist-secondary,
+.faq-root .btn-casefile-enlist,
+.faq-root .btn-casefile-dark,
+.faq-root .btn-casefile-nav {
+  background-color: rgba(8, 3, 4, 0.72);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 8px;
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s ease;
+}
+
+.faq-root .btn-heist-secondary:hover,
+.faq-root .btn-casefile-enlist:hover,
+.faq-root .btn-casefile-dark:hover,
+.faq-root .btn-casefile-nav:hover {
+  background-color: rgba(184, 10, 20, 0.24);
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Compact Crimson +/- Toggle Button inside Case File matching reference red & radius */
+.faq-root .btn-casefile-toggle {
+  background-color: #b80a14;
+  color: #ffffff;
+  border: 1px solid #d41520;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(184, 10, 20, 0.35);
+  transition: background-color 0.2s ease, transform 0.18s ease;
+}
+
+.faq-root .btn-casefile-toggle:hover {
+  background-color: #cf0e19;
+  transform: scale(1.04);
+}
+
+/* Subtle Underlined Archival Link */
+.faq-root .btn-casefile-link {
+  position: relative;
+  color: #dfd5c5;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding-bottom: 4px;
+  transition: color 0.22s ease;
+}
+
+.faq-root .btn-casefile-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: rgba(223, 213, 197, 0.42);
+  transition: background-color 0.28s ease;
+}
+
+.faq-root .btn-casefile-link:hover {
+  color: #ffffff;
+}
+
+.faq-root .btn-casefile-link:hover::after {
+  background-color: #c40c16;
+}
+
+/* Subtle Film Grain */
+.faq-root .bg-film-grain {
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ================= IMAGE 2 CASE FILE SPREAD TEXTURES ================= */
+/* Left Dark Index Panel */
+.faq-root .casefile-index-panel {
+  background:
+    radial-gradient(circle at 20% 85%, rgba(196, 12, 22, 0.22) 0%, transparent 55%),
+    linear-gradient(180deg, #100c0d 0%, #070607 60%, #040405 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Manila Folder Body & Tab (sharpened contrast) */
+.faq-root .manila-folder-surface {
+  background:
+    radial-gradient(circle at 18% 14%, rgba(238, 222, 196, 0.5) 0%, transparent 48%),
+    radial-gradient(circle at 86% 88%, rgba(186, 158, 106, 0.42) 0%, transparent 52%),
+    linear-gradient(145deg, #e7d7bc 0%, #d4be9b 52%, #c3a676 100%);
+  border: 1px solid #ad8e57;
+  box-shadow:
+    inset 0 0 28px rgba(68, 48, 24, 0.2),
+    inset 0 1px 0 rgba(250, 238, 218, 0.82),
+    0 24px 52px rgba(0, 0, 0, 0.9);
+}
+
+.faq-root .manila-folder-tab {
+  background: linear-gradient(180deg, #e7d7bc 0%, #d4be9b 65%, #c3a676 100%);
+  border: 1px solid #ad8e57;
+  border-bottom: none;
+  box-shadow: inset 0 1px 0 rgba(250, 238, 218, 0.76);
+}
+
+/* Active Chapter Tab ("All Cases" etc.) */
+.faq-root .casefile-chapter-tab-active {
+  background: linear-gradient(135deg, #eadac0 0%, #d4be9b 55%, #c3a676 100%);
+  border: 1px solid #c9ac76;
+  border-left: 3px solid #c40c16;
+  color: #100904;
+  box-shadow:
+    inset 0 1px 0 rgba(252, 242, 222, 0.7),
+    0 2px 8px rgba(0, 0, 0, 0.48);
+}
+
+/* Individual Weathered Paper FAQ Strip inside Manila Folder */
+.faq-root .casefile-paper-strip {
+  background: linear-gradient(135deg, #f6ece0 0%, #ebdcca 58%, #e2cfb3 100%);
+  border: 1px solid rgba(145, 118, 74, 0.9);
+  box-shadow:
+    0 2px 6px rgba(34, 22, 10, 0.24),
+    0 1px 0 rgba(255, 250, 238, 0.65) inset;
+  transition: transform 0.22s ease, box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+}
+
+.faq-root .casefile-paper-strip:hover {
+  border-color: #8c6e3c;
+  box-shadow:
+    0 5px 14px rgba(34, 22, 10, 0.34),
+    0 1px 0 rgba(255, 250, 238, 0.72) inset;
+}
+
+.faq-root .casefile-paper-strip-open {
+  background: linear-gradient(135deg, #fbf4e9 0%, #f1e3ca 58%, #e6d3b7 100%);
+  border: 1px solid rgba(184, 10, 20, 0.85);
+  border-left: 3px solid #c40c16;
+  box-shadow:
+    0 8px 20px rgba(26, 17, 8, 0.32),
+    0 1px 0 rgba(255, 252, 244, 0.75) inset;
+  transition: transform 0.22s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+/* Red Diagonal Hazard Stripes (///) */
+.faq-root .heist-hazard-stripes {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.faq-root .heist-hazard-stripes span {
+  display: block;
+  width: 5px;
+  height: 12px;
+  background-color: #c40c16;
+  transform: skewX(-24deg);
+}
+
+.faq-root .rubber-stamp-red {
+  border: 2px solid rgba(184, 10, 20, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(184, 10, 20, 0.38);
+  color: #b80a14;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  mix-blend-mode: multiply;
+}
+
+/* Modal / Featured Panel */
+.faq-root .heist-panel-featured {
+  background: linear-gradient(180deg, #130608 0%, #080405 100%);
+  border: 1px solid rgba(196, 12, 22, 0.62);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 40px rgba(184, 10, 20, 0.28);
+}
