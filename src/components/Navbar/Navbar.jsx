@@ -4,8 +4,8 @@ import "./Navbar.css";
 
 const NAV_ITEMS = [
   { id: "home", label: "Home" },
+  { id: "tracks", label: "Tracks" },
   { id: "timeline", label: "Timeline" },
-  { id: "challenges", label: "Themes / Tracks" },
   { id: "rulebook", label: "Rulebook", disabled: true },
   { id: "faq", label: "FAQs" },
   { id: "about", label: "About Us" },
@@ -23,22 +23,46 @@ export default function Navbar() {
   const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    const updateActiveSection = () => {
       setScrolled(window.scrollY > 24);
-      const probeY = window.scrollY + 120;
-      let current = "home";
+
+      if (window.scrollY <= 16) {
+        setActiveId("home");
+        return;
+      }
+
+      const probeOffset = Math.min(130, window.innerHeight * 0.25);
+      let containingId = null;
+      let fallbackId = "home";
+      let bestTop = -Infinity;
+
       for (const item of NAV_ITEMS) {
         if (item.disabled) continue;
         const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= probeY) {
-          current = item.id;
+        if (!el) continue;
+
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeOffset && rect.bottom > probeOffset) {
+          containingId = item.id;
+          break;
+        }
+
+        if (rect.top <= probeOffset && rect.top > bestTop) {
+          bestTop = rect.top;
+          fallbackId = item.id;
         }
       }
-      setActiveId(current);
+
+      setActiveId(containingId || fallbackId);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
   }, []);
 
   useEffect(() => {
@@ -54,10 +78,18 @@ export default function Navbar() {
       return;
     }
     setOpen(false);
+    setActiveId(item.id);
+
+    if (item.id === "home") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     const target = document.getElementById(item.id);
     if (target) {
       e.preventDefault();
-      target.scrollIntoView({ behavior: "smooth" });
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 

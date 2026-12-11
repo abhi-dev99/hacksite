@@ -21,7 +21,7 @@ export default function SectionPreview({ id }) {
 
       {match ? (
         <main>
-          <div id={match.id} className="site-section">
+          <div id={match.id === "tracks" ? undefined : match.id} className="site-section">
             <SectionErrorBoundary name={match.id}>
               <match.Component />
             </SectionErrorBoundary>
