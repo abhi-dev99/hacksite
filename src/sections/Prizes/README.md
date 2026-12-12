@@ -14,6 +14,10 @@ Prizes and rewards. Do not publish amounts until officially confirmed.
 - Perks for all participants
 - Certificates
 
+## What's here
+"The Loot" from the "ABOUT US" build (`TheLoot.jsx`). Styles come from `../About/AboutPage.css` (scoped under `.aboutpg`).
+**Never publish prize amounts until they're confirmed.**
+
 ## Rules for this folder
 - Everything for this section lives **inside this folder** (component, CSS, images in `assets/`, data in `data/`).
 - Prefix every CSS class with `prizes-` so styles can't leak into other sections.
