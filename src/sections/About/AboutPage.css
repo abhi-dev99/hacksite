@@ -1,0 +1,870 @@
+/* ─────────────────────────────────────────────────────────────
+   ABOUT US page styles (from the "ABOUT US" standalone build), shared by
+   the About, Prizes ("The Loot") and Team ("The Crew") sections.
+   Every rule is scoped under .aboutpg so nothing leaks into the rest of
+   the site; page-wide rules (html/body/*, ::selection) and the standalone
+   navbar, footer and progress bar were removed: the site has its own.
+   ───────────────────────────────────────────────────────────── */
+
+.aboutpg {
+  font-family: var(--f-body);
+  line-height: 1.6;
+  color: var(--c-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.aboutpg {
+  --c-bg: #0b0b0d;
+  --c-bg-2: #141416;
+  --c-red: #c8102e;
+  --c-red-bright: #e50914;
+  --c-red-accent: #e63946;
+  --c-text: #f5efe6;
+  --c-text-soft: rgba(245, 239, 230, 0.88);
+  --c-muted: #a1a1aa;
+  --c-dim: #6b6b74;
+  --c-border: #303036;
+  --c-glass-border: rgba(255, 255, 255, 0.11);
+
+  --f-display: 'Bebas Neue', Impact, sans-serif;
+  --f-body: 'Archivo', system-ui, -apple-system, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --nav-h: 64px;
+  --maxw: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+.aboutpg code {
+  font-family: var(--f-mono);
+  font-size: 0.85em;
+  color: var(--c-text);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+}
+.aboutpg .cash-curtain {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: calc(100svh - var(--nav-h));
+  min-height: 520px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: clamp(1.25rem, 4vh, 2.75rem) var(--gutter);
+  background-color: #050203;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.aboutpg .cash-curtain__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+  radial-gradient(
+  ellipse 64% 80% at 14% 52%,
+  rgba(148, 12, 22, 0.56) 0%,
+  rgba(74, 5, 11, 0.28) 40%,
+  rgba(12, 2, 4, 0.78) 72%,
+  #040203 100%
+  ),
+  radial-gradient(
+  circle at 50% 48%,
+  rgba(165, 14, 24, 0.18) 0%,
+  transparent 54%
+  );
+}
+.aboutpg .cash-curtain__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+.aboutpg .cash-curtain__presents {
+  position: relative;
+  z-index: 6;
+  margin-top: clamp(0.4rem, 1.8vh, 1rem);
+  margin-bottom: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15rem;
+  pointer-events: none;
+}
+.aboutpg .cash-curtain__presents-line {
+  width: clamp(2.2rem, 6vw, 4.5rem);
+  height: 1px;
+  background: rgba(245, 239, 230, 0.28);
+}
+.aboutpg .cash-curtain__presents-text {
+  font-family: var(--f-body);
+  font-size: clamp(0.7rem, 1vw, 0.85rem);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 230, 0.88);
+  padding: 0.2rem 0.65rem;
+  background: radial-gradient(ellipse at center, rgba(6, 2, 4, 0.92) 55%, transparent 100%);
+}
+.aboutpg .cash-curtain__trigger {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  flex: 1;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+.aboutpg .cash-curtain__trigger:focus-visible .cash-curtain__btn {
+  outline: 2px solid var(--c-red-bright);
+  outline-offset: 4px;
+}
+.aboutpg .cash-rig {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  top: clamp(22dvh, 25dvh, 29dvh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform, filter;
+  pointer-events: none;
+}
+.aboutpg .cash-rig__rope {
+  position: absolute;
+  bottom: calc(100% - 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.5px;
+  height: 145dvh;
+  background: linear-gradient(90deg, #8b0710 0%, #ff1f2d 50%, #9b0913 100%);
+  box-shadow: 0 0 12px rgba(229, 9, 20, 0.55);
+}
+.aboutpg .cash-rig__glow {
+  position: absolute;
+  inset: -12% -26%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+  circle at 46% 48%,
+  rgba(210, 18, 32, 0.32) 0%,
+  rgba(110, 8, 16, 0.14) 45%,
+  transparent 74%
+  );
+  filter: blur(22px);
+}
+.aboutpg .cash-rig__bundle-svg {
+  position: relative;
+  z-index: 2;
+  width: clamp(148px, 16vw, 196px);
+  height: auto;
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.92));
+}
+.aboutpg .cash-curtain__prompt {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  padding-bottom: clamp(0.4rem, 2vh, 1.25rem);
+  text-align: center;
+}
+.aboutpg .cash-curtain__kicker {
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: clamp(0.76rem, 1.1vw, 0.96rem);
+  font-weight: 500;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 230, 0.86);
+}
+.aboutpg .cash-curtain__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.78rem 2.3rem;
+  border: 1px solid rgba(200, 16, 46, 0.82);
+  background: rgba(128, 10, 22, 0.24);
+  color: var(--c-text);
+  font-family: var(--f-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 22px rgba(200, 16, 46, 0.14);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.aboutpg .cash-curtain__trigger:hover .cash-curtain__btn {
+  background: rgba(200, 16, 46, 0.36);
+  border-color: var(--c-red-bright);
+  transform: translateY(-1px);
+}
+.aboutpg .cash-curtain__arrow {
+  width: 15px;
+  height: 17px;
+  color: var(--c-red-accent);
+}
+.aboutpg .about-hero {
+  position: relative;
+  padding: calc(var(--nav-h) + clamp(3rem, 7vh, 5rem)) var(--gutter) clamp(3.5rem, 7vw, 5.5rem);
+  background: var(--c-bg);
+  overflow: hidden;
+  border-bottom: 1px solid var(--c-border);
+}
+.aboutpg .about-hero__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+  radial-gradient(48% 64% at 74% 48%, rgba(229, 9, 20, 0.18), transparent 72%),
+  radial-gradient(42% 52% at 15% 20%, rgba(200, 16, 46, 0.12), transparent 68%);
+}
+.aboutpg .about-hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+.aboutpg .about-hero-eyebrow {
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: clamp(0.82rem, 1.1vw, 1.15rem);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 236, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+.aboutpg .about-hero-eyebrow-line {
+  width: clamp(4.5rem, 11vw, 11rem);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(245, 239, 236, 0.65), transparent);
+}
+.aboutpg .about-hero-title {
+  margin: clamp(0.85rem, 1.5vh, 1.4rem) 0 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.aboutpg .about-hero-title-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2em;
+  font-size: clamp(3.8rem, 9.2vw, 9.8rem);
+  line-height: 0.9;
+}
+.aboutpg .about-hero-title-primary {
+  color: var(--c-text);
+  letter-spacing: 0.02em;
+}
+.aboutpg .about-hero-title-heist {
+  color: #0b0b0d;
+  background: var(--c-red-bright);
+  padding: 0.07em 0.16em 0.02em;
+  line-height: 0.86;
+  letter-spacing: 0.02em;
+  display: inline-block;
+}
+.aboutpg .about-hero-title-sub {
+  font-family: var(--f-body);
+  font-size: clamp(1.1rem, 2.3vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  line-height: 1.15;
+  color: var(--c-text);
+  margin-top: 0.35rem;
+}
+.aboutpg .about-hero-tagline {
+  margin: clamp(1.25rem, 2.5vh, 2rem) 0 0;
+  font-family: var(--f-body);
+  font-size: clamp(1rem, 1.35vw, 1.35rem);
+  line-height: 1.55;
+  color: var(--c-text-soft);
+  border-left: 3px solid var(--c-red-bright);
+  padding-left: 1.15rem;
+  max-width: 44rem;
+}
+.aboutpg .about-hero-stats {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: rgba(14, 14, 17, 0.85);
+  border: 1px solid rgba(245, 239, 236, 0.16);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.aboutpg .about-hero-stat {
+  padding: 1.1rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-right: 1px solid rgba(245, 239, 236, 0.14);
+}
+.aboutpg .about-hero-stat:last-child {
+  border-right: 0;
+}
+.aboutpg .about-hero-stat__label {
+  font-family: var(--f-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-red-accent);
+}
+.aboutpg .about-hero-stat__value {
+  font-family: var(--f-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--c-text);
+}
+.aboutpg .heist-section {
+  padding: clamp(4rem, 8vw, 6.25rem) var(--gutter);
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
+  scroll-margin-top: var(--nav-h);
+}
+.aboutpg .heist-section--alt {
+  background: #0e0e11;
+}
+.aboutpg .heist-container {
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+.aboutpg .heist-section__head {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+.aboutpg .heist-section__head--split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+}
+.aboutpg .heist-kicker {
+  display: inline-block;
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-red-accent);
+  margin-bottom: 0.5rem;
+}
+.aboutpg .heist-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 6vw, 4.75rem);
+  line-height: 0.94;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--c-text);
+}
+.aboutpg .heist-title__red {
+  color: var(--c-red-bright);
+}
+.aboutpg .heist-subtitle {
+  margin: 0.85rem 0 0;
+  max-width: 58ch;
+  color: var(--c-muted);
+  font-size: 1rem;
+}
+.aboutpg .heist-notice {
+  margin: 0;
+  max-width: 44ch;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--c-red-bright);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--f-mono);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--c-muted);
+}
+.aboutpg .heist-notice strong {
+  color: var(--c-text);
+}
+.aboutpg .heist-subblock {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+}
+.aboutpg .heist-subblock__head {
+  margin-bottom: 1.5rem;
+}
+.aboutpg .heist-subheading {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  letter-spacing: 0.03em;
+  color: var(--c-text);
+}
+.aboutpg .heist-body {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--c-muted);
+}
+.aboutpg .heist-body + .heist-body {
+  margin-top: 0.85rem;
+}
+.aboutpg .heist-body strong {
+  color: var(--c-text);
+}
+.aboutpg .about-brief-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+.aboutpg .about-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.aboutpg .heist-dossier {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-left: 4px solid var(--c-red-bright);
+  background: linear-gradient(rgba(255, 255, 255, 0.03), transparent 45%), #0d0a0a;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.aboutpg .heist-dossier__heading {
+  margin: 0.35rem 0 1rem;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 2.55rem);
+  letter-spacing: 0.02em;
+  color: var(--c-text);
+}
+.aboutpg .heist-mission-quote {
+  margin: 1.75rem 0 0;
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 9, 20, 0.35);
+  background: rgba(229, 9, 20, 0.07);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--c-text);
+}
+.aboutpg .heist-mission-quote__label {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--c-red-accent);
+  margin-bottom: 0.35rem;
+}
+.aboutpg .heist-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem 1.6rem;
+  border-radius: 14px;
+  border: 1px solid var(--c-glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+.aboutpg .heist-card:hover {
+  border-color: rgba(229, 9, 20, 0.5);
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateY(-2px);
+}
+.aboutpg .heist-card__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--c-red-bright), rgba(229, 9, 20, 0.45), transparent);
+}
+.aboutpg .heist-card__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.aboutpg .heist-card__tag {
+  display: inline-block;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-red-accent);
+}
+.aboutpg .heist-card__title {
+  margin: 0.45rem 0 0.65rem;
+  font-family: var(--f-body);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--c-text);
+}
+.aboutpg .heist-pill {
+  font-family: var(--f-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.55rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--c-text);
+}
+.aboutpg .heist-list {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.aboutpg .heist-list li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+  color: var(--c-muted);
+}
+.aboutpg .heist-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--c-red-accent);
+}
+.aboutpg .heist-list strong {
+  color: var(--c-text);
+}
+.aboutpg .heist-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+.aboutpg .heist-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.aboutpg .heist-card--loot {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+.aboutpg .heist-orgs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.aboutpg .heist-org-card {
+  padding: 1.75rem;
+  border-radius: 14px;
+  border: 1px solid var(--c-glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+.aboutpg .heist-org-card:hover {
+  border-color: rgba(229, 9, 20, 0.5);
+  background: rgba(255, 255, 255, 0.045);
+}
+.aboutpg .heist-org-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+.aboutpg .heist-org-card__name {
+  margin: 0.35rem 0 0.2rem;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+  color: var(--c-text);
+}
+.aboutpg .heist-org-card__college {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  color: var(--c-muted);
+}
+.aboutpg .heist-org-card__logo {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--c-border);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 0.62rem;
+  line-height: 1.3;
+  white-space: pre-line;
+  color: var(--c-muted);
+}
+.aboutpg .heist-org-card__logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.aboutpg .crew-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.3rem;
+  border-radius: 8px;
+  border: 1px solid var(--c-border);
+  background: rgba(255, 255, 255, 0.02);
+}
+.aboutpg .crew-filter__btn {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-muted);
+  padding: 0.48rem 0.9rem;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.aboutpg .crew-filter__btn.is-active {
+  background: var(--c-red-bright);
+  color: #ffffff;
+}
+.aboutpg .crew-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+.aboutpg .crew-group__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px solid var(--c-border);
+}
+.aboutpg .crew-group__title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.03em;
+  color: var(--c-text);
+}
+.aboutpg .crew-group__sub {
+  margin: 0.15rem 0 0;
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  color: var(--c-muted);
+}
+.aboutpg .crew-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.aboutpg .crew-card {
+  border-radius: 14px;
+  border: 1px solid var(--c-glass-border);
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.aboutpg .crew-card:hover {
+  border-color: rgba(229, 9, 20, 0.5);
+  transform: translateY(-3px);
+}
+.aboutpg .crew-card__photo-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #121216;
+  border-bottom: 1px solid var(--c-border);
+  overflow: hidden;
+}
+.aboutpg .crew-card__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.aboutpg .crew-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--c-dim);
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  background: repeating-linear-gradient(
+  -45deg,
+  rgba(255, 255, 255, 0.015),
+  rgba(255, 255, 255, 0.015) 12px,
+  transparent 12px,
+  transparent 24px
+  );
+}
+.aboutpg .crew-card__badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 4px;
+  background: rgba(11, 11, 13, 0.88);
+  border: 1px solid rgba(229, 9, 20, 0.45);
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-text);
+}
+.aboutpg .crew-card__body {
+  padding: 1.25rem;
+}
+.aboutpg .crew-card__name {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--c-text);
+}
+.aboutpg .crew-card__role {
+  margin: 0.25rem 0 0;
+  font-family: var(--f-mono);
+  font-size: 0.76rem;
+  color: var(--c-muted);
+}
+.aboutpg .crew-card__socials {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.aboutpg .crew-card__social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  text-decoration: none;
+  padding: 0.34rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--c-border);
+  color: var(--c-muted);
+  font-family: var(--f-mono);
+  font-size: 0.68rem;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.aboutpg .crew-card__social-link:hover {
+  border-color: var(--c-red-accent);
+  color: var(--c-text);
+}
+.aboutpg .heist-join {
+  padding: clamp(3.5rem, 7vw, 5.5rem) var(--gutter);
+  background: linear-gradient(180deg, #130608 0%, var(--c-bg) 100%);
+  border-bottom: 1px solid var(--c-red);
+}
+.aboutpg .heist-join__inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.aboutpg .heist-join__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  background: linear-gradient(135deg, #ef1520 0%, #c8102e 100%);
+  color: #ffffff;
+  font-family: var(--f-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 8px;
+  padding: 0.95rem 1.85rem;
+  box-shadow: 0 8px 26px rgba(229, 9, 20, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.aboutpg .heist-join__cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(229, 9, 20, 0.5);
+}
+@media (max-width: 1024px) {
+  .aboutpg .heist-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aboutpg .about-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aboutpg .about-hero-stat:nth-child(2) {
+    border-right: 0;
+  }
+  .aboutpg .about-hero-stat:nth-child(1), .aboutpg .about-hero-stat:nth-child(2) {
+    border-bottom: 1px solid rgba(245, 239, 236, 0.14);
+  }
+}
+@media (max-width: 900px) {
+  .aboutpg .about-brief-grid, .aboutpg .heist-grid-3, .aboutpg .heist-orgs-grid, .aboutpg .crew-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 699px) {
+  .aboutpg .about-hero-title-row {
+    font-size: clamp(3rem, 15.5vw, 4.1rem);
+  }
+  .aboutpg .about-hero-title-sub {
+    font-size: 1rem;
+    letter-spacing: 0.34em;
+  }
+  .aboutpg .heist-grid-4, .aboutpg .about-hero-stats {
+    grid-template-columns: 1fr;
+  }
+  .aboutpg .about-hero-stat {
+    border-right: 0;
+    border-bottom: 1px solid rgba(245, 239, 236, 0.14);
+  }
+  .aboutpg .about-hero-stat:last-child {
+    border-bottom: 0;
+  }
+  .aboutpg .cash-rig {
+    top: 20dvh;
+  }
+  .aboutpg .cash-rig__bundle-svg {
+    width: clamp(132px, 38vw, 168px);
+  }
+  .aboutpg .cash-curtain__btn {
+    min-height: 48px;
+    padding: 0.78rem 1.75rem;
+  }
+}
