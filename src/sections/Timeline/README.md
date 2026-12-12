@@ -8,25 +8,29 @@
 | **Branch naming** | `section/timeline-<what-you-are-doing>` |
 
 ## What's here
-The schedule as a **heist planning wall**: a lamp-lit corkboard with event cards
-(polaroids, case files, newspaper clippings) joined by red string, plus paper sheets
-and pinned props. Scrolling moves a camera from card to card and draws the string.
-People with "reduce motion" switched on get a plain grid of the same cards.
+**"The Heist Plan"**: a lamp-lit corkboard with five photo polaroids joined by red string.
+Scrolling moves a camera from photo to photo: the focused photo "develops" to full colour,
+the lamp light follows it, and a dark case file (the dossier) shows the details.
+On wide screens a step list on the left fills up as you go; on phones the dossier is a
+bottom sheet. People with "reduce motion" switched on get a plain list instead.
 
 | File | What it does |
 | --- | --- |
-| `data/timelineData.js` | **Edit this.** Events (dates stay "TBA"), card positions, decorations. |
-| `Timeline.jsx` | Scroll → camera (pan + zoom, eased), bottom step bar. |
-| `components/BoardCard.jsx` | One event card + its sticky note of details. |
-| `components/SceneArt.jsx` | Drawn "photos" for each event (original SVG art). |
-| `components/Props.jsx` | Pinned props: mask, coverall, cash, radio… (original SVG art). |
-| `components/BoardDecor.jsx` | Paper sheets, scraps, blueprint, map, sticky notes. |
-| `components/Threads.jsx` | Red string between cards. |
-| `components/TimelineList.jsx` | Reduced-motion grid version. |
+| `data/timelineData.js` | **Edit this.** The 5 milestones, their text, photos, positions, and the board decorations. |
+| `Timeline.jsx` | Scroll → camera (eased pan + zoom), lamp/spotlight, step list. |
+| `components/Polaroid.jsx` | One photo card on the board. |
+| `components/Dossier.jsx` | The case file with the details and prev/next buttons. |
+| `components/StringLayer.jsx` | Red string between the cards. |
+| `components/BoardDecor.jsx` | Paper sheets, blueprint, sticky notes, pinned props. |
+| `components/Props.jsx` | Prop drawings: mask, cash, keys, glasses… (original SVG art). |
+| `components/TimelineList.jsx` | Reduced-motion list version. |
+| `assets/` | The team's scene images, cropped for the polaroids + `CREDITS.md`. |
 | `Timeline.css` | All styles (every class starts with `timeline-`). |
 
-**Real photos:** put them in `assets/` or `public/photos/` and set `image` on the event.
-Only use photos the team owns: no screenshots from the series (the site is public).
+**Dates:** every date is `null` until the organisers confirm it; the site then shows
+"Date classified" or "Announcement pending" instead of a guess.
+
+**Never put challenge details here** (broken parts, failure scenarios, tests): the site is public.
 
 **Shared file touched:** `index.html` loads the extra fonts (Caveat, Permanent Marker,
 Playfair Display, Special Elite).

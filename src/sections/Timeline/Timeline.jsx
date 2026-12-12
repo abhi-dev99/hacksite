@@ -1,52 +1,58 @@
 import { useEffect, useRef, useState } from "react";
-import BoardCard, { CARD_W } from "./components/BoardCard.jsx";
 import BoardDecor from "./components/BoardDecor.jsx";
-import { SceneDefs } from "./components/SceneArt.jsx";
-import Threads from "./components/Threads.jsx";
+import Dossier from "./components/Dossier.jsx";
+import Polaroid, { CARD_W } from "./components/Polaroid.jsx";
+import StringLayer from "./components/StringLayer.jsx";
 import TimelineList from "./components/TimelineList.jsx";
 import { useReducedMotion } from "./components/useReducedMotion.js";
-import { BOARD, timelineEvents } from "./data/timelineData.js";
+import { BOARD, planIntro, timelineEvents } from "./data/timelineData.js";
 import "./Timeline.css";
 
 /**
  * TIMELINE section  →  appears at #timeline, preview at /?section=timeline
  *
- * The schedule as a heist planning wall: a corkboard with event cards joined
- * by red string. Scrolling moves a "camera" from card to card.
- * Visitors with "reduce motion" switched on get a plain grid instead.
+ * "The Heist Plan": a lamp-lit corkboard with photo polaroids joined by red
+ * string. Scrolling moves a camera from photo to photo while a case file
+ * (the dossier) shows the details. Reduced motion → a plain list.
  * Edit the content in data/timelineData.js.
  */
 export default function Timeline() {
-  const reduced = useReducedMotion();
-  return reduced ? <TimelineList /> : <PlanningWall />;
+  return useReducedMotion() ? <TimelineList /> : <HeistPlan />;
 }
 
-// ── camera helpers ──────────────────────────────────────────
-const NOTE_W = 200; // sticky note beside the focused card (desktop)
-const NOTE_H = 140; // sticky note below the focused card (mobile)
-const MOBILE = 640;
-const STOPS = timelineEvents.length + 1; // stop 0 = whole wall, then one per event
-const EASE = 0.12; // how quickly the camera catches up with the scroll (0–1)
+const STOPS = timelineEvents.length + 1; // 0 = whole board, then one per event
+const EASE = 0.1; // camera catch-up per frame (0–1): lower = floatier
+const DESKTOP = 1024; // dossier beside the board from here up
+const WIDE = 1280; // step list on the left from here up
+const SHEET = 0.46; // mobile: share of the stage the dossier sheet covers
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 
-/** Where the camera looks (board coords) and how far it zooms for one stop. */
-function cameraFor(stop, vw, vh, cardHeight) {
-  if (stop === 0) {
-    return { x: BOARD.w / 2, y: BOARD.h / 2, s: Math.min(vw / BOARD.w, vh / BOARD.h) * 0.9 };
-  }
-  const ev = timelineEvents[stop - 1];
-  const mobile = vw < MOBILE;
-  const w = mobile ? CARD_W : CARD_W + 18 + NOTE_W;
-  const h = cardHeight + (mobile ? NOTE_H : 0);
-  const s = clamp(Math.min((vw * 0.86) / w, (vh * 0.74) / h), 0.45, 1.25);
-  // nudge down a little so the bottom bar doesn't cover the card
-  return { x: ev.x + w / 2, y: ev.y + h / 2 + 20 / s, s };
+/** The free area of the stage the camera frames (not covered by panels).
+ *  Uses the same media queries as Timeline.css so both always agree. */
+function frameOf(vw, vh) {
+  const desktop = window.matchMedia(`(min-width: ${DESKTOP}px)`).matches;
+  const wide = window.matchMedia(`(min-width: ${WIDE}px)`).matches;
+  const left = wide ? 230 : 0;
+  const right = desktop ? Math.min(420, window.innerWidth * 0.34) + 24 : 0;
+  const bottom = desktop ? 0 : vh * SHEET;
+  return { x: left, y: 0, w: vw - left - right, h: vh - bottom };
 }
 
-function PlanningWall() {
+/** Camera target for a stop: point on the board + zoom + spotlight radius. */
+function cameraFor(stop, f, cardH) {
+  if (stop === 0) {
+    const s = Math.min(f.w / BOARD.w, f.h / BOARD.h) * 0.94;
+    return { x: BOARD.w / 2, y: BOARD.h / 2, s, r: Math.max(f.w, f.h) * 0.75 };
+  }
+  const ev = timelineEvents[stop - 1];
+  const s = clamp(Math.min((f.w * 0.72) / CARD_W, (f.h * 0.78) / cardH), 0.5, 1.6);
+  return { x: ev.x + CARD_W / 2, y: ev.y + cardH / 2, s, r: Math.max(CARD_W, cardH) * s * 0.85 };
+}
+
+function HeistPlan() {
   const [active, setActive] = useState(0);
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
@@ -59,69 +65,69 @@ function PlanningWall() {
     const stage = stageRef.current;
     const board = boardRef.current;
     let raf = 0;
-    let shown = null; // progress the camera is showing right now (eases toward the scroll)
+    let shown = null;
 
-    /** 0 … STOPS-1, from how far the page has scrolled through the section */
-    const scrollProgress = () => {
-      const stageTop = parseFloat(getComputedStyle(stage).top) || 0; // navbar height
+    const target = () => {
+      const top = parseFloat(getComputedStyle(stage).top) || 0;
       const range = section.offsetHeight - stage.clientHeight;
-      return clamp((stageTop - section.getBoundingClientRect().top) / range, 0, 1) * (STOPS - 1);
+      return clamp((top - section.getBoundingClientRect().top) / range, 0, 1) * (STOPS - 1);
     };
 
-    const render = (progress) => {
-      const i = Math.min(Math.floor(progress), STOPS - 1);
-      // hold still on each card for a while, then glide to the next one
-      const t = smooth(clamp((progress - i - 0.3) / 0.4, 0, 1));
+    const render = (p) => {
+      const i = Math.min(Math.floor(p), STOPS - 1);
+      const t = smooth(clamp((p - i - 0.25) / 0.5, 0, 1)); // rest on each card, then glide
       const next = Math.min(i + 1, STOPS - 1);
-
       const vw = stage.clientWidth;
       const vh = stage.clientHeight;
-      const hOf = (stop) => (stop > 0 ? cardRefs.current[stop - 1]?.offsetHeight || 420 : 0);
-      const a = cameraFor(i, vw, vh, hOf(i));
-      const b = cameraFor(next, vw, vh, hOf(next));
+      const f = frameOf(vw, vh);
+      const hOf = (stop) => (stop > 0 ? cardRefs.current[stop - 1]?.offsetHeight || 330 : 0);
+      const a = cameraFor(i, f, hOf(i));
+      const b = cameraFor(next, f, hOf(next));
 
-      // step back from the wall a little between two cards
-      const dip = i > 0 && next !== i ? 1 - 0.22 * Math.sin(Math.PI * t) : 1;
+      const dip = i > 0 && next !== i ? 1 - 0.18 * Math.sin(Math.PI * t) : 1; // step back between cards
       const s = lerp(a.s, b.s, t) * dip;
-      const x = lerp(a.x, b.x, t);
-      const y = lerp(a.y, b.y, t);
-      board.style.transform = `translate3d(${vw / 2 - x * s}px, ${vh / 2 - y * s}px, 0) scale(${s})`;
+      const fx = f.x + f.w / 2;
+      const fy = f.y + f.h / 2;
+      board.style.transform = `translate3d(${fx - lerp(a.x, b.x, t) * s}px, ${fy - lerp(a.y, b.y, t) * s}px, 0) scale(${s})`;
 
-      // red string n draws itself while travelling from event n to event n+1
+      // lamp + spotlight follow the framed area; radius eases between stops
+      stage.style.setProperty("--tl-fx", `${fx}px`);
+      stage.style.setProperty("--tl-fy", `${fy}px`);
+      stage.style.setProperty("--tl-r", `${lerp(a.r, b.r, t) * dip}px`);
+      stage.style.setProperty("--tl-progress", String(p / (STOPS - 1)));
+
       drawRefs.current.forEach((path, n) => {
         if (!path) return;
         const from = n + 1;
-        const amount = i > from ? 1 : i === from ? t : 0;
-        path.style.strokeDashoffset = String(1 - amount);
+        path.style.strokeDashoffset = String(1 - (i > from ? 1 : i === from ? t : 0));
       });
 
-      const now = Math.round(progress);
+      const now = Math.round(p);
       setActive((prev) => (prev === now ? prev : now));
     };
 
     const tick = () => {
       raf = 0;
-      const target = scrollProgress();
-      if (shown === null) shown = target; // first frame: no fly-in from the top
-      shown += (target - shown) * EASE;
-      const settled = Math.abs(target - shown) < 0.001;
-      if (settled) shown = target;
+      const goal = target();
+      if (shown === null) shown = goal;
+      shown += (goal - shown) * EASE;
+      const settled = Math.abs(goal - shown) < 0.001;
+      if (settled) shown = goal;
       stage.classList.toggle("is-moving", !settled);
       render(shown);
       if (!settled) raf = requestAnimationFrame(tick);
     };
-
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const onResize = () => {
-      shown = null; // jump straight to the right spot after a resize
+      shown = null;
       schedule();
     };
 
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", onResize);
-    document.fonts?.ready.then(onResize); // card heights change once fonts load
+    document.fonts?.ready.then(onResize);
     schedule();
     return () => {
       window.removeEventListener("scroll", schedule);
@@ -134,31 +140,32 @@ function PlanningWall() {
   const goTo = (stop) => {
     const section = sectionRef.current;
     const stage = stageRef.current;
-    const stageTop = parseFloat(getComputedStyle(stage).top) || 0;
-    const top = section.getBoundingClientRect().top + window.scrollY - stageTop;
+    const top = parseFloat(getComputedStyle(stage).top) || 0;
+    const start = section.getBoundingClientRect().top + window.scrollY - top;
     const range = section.offsetHeight - stage.clientHeight;
-    window.scrollTo({ top: top + (range * stop) / (STOPS - 1), behavior: "smooth" });
+    window.scrollTo({ top: start + (range * clamp(stop, 0, STOPS - 1)) / (STOPS - 1), behavior: "smooth" });
   };
 
-  const current = active > 0 ? timelineEvents[active - 1] : null;
+  const item = active > 0 ? timelineEvents[active - 1] : planIntro;
+  const next = timelineEvents[active]; // undefined on the last card
 
   return (
     <section
       ref={sectionRef}
       className="timeline-section"
-      style={{ height: `calc(${(STOPS - 1) * 90}svh + 100svh - var(--nav-h))` }}
+      style={{ height: `calc(${(STOPS - 1) * 100}svh + 100svh - var(--nav-h))` }}
       aria-labelledby="timeline-heading"
     >
-      <SceneDefs />
       <div ref={stageRef} className={`timeline-stage${active > 0 ? " is-focused" : ""}`}>
         <div ref={boardRef} className="timeline-board" style={{ width: BOARD.w, height: BOARD.h }}>
           <BoardDecor />
-          <Threads drawRefs={drawRefs} />
+          <StringLayer drawRefs={drawRefs} />
           {timelineEvents.map((ev, n) => (
-            <BoardCard
+            <Polaroid
               key={ev.id}
               event={ev}
               isActive={active === n + 1}
+              isPast={active > n + 1}
               onSelect={() => goTo(n + 1)}
               cardRef={(el) => {
                 cardRefs.current[n] = el;
@@ -167,41 +174,50 @@ function PlanningWall() {
           ))}
         </div>
 
-        <div className="timeline-hud timeline-hud-top">
-          <p className="timeline-hud-kicker">04 · The schedule</p>
-          <h2 id="timeline-heading" className="timeline-hud-title">
-            Timeline <span>· The Plan</span>
-          </h2>
+        {/* lighting: lamp hangs above the framed area, everything else falls into shadow */}
+        <div className="timeline-spotlight" aria-hidden="true" />
+        <div className="timeline-lamp" aria-hidden="true">
+          <span className="timeline-lamp-cord" />
+          <span className="timeline-lamp-shade" />
+          <span className="timeline-lamp-glow" />
         </div>
 
+        <h2 id="timeline-heading" className="sr-only">
+          Timeline: {planIntro.title}
+        </h2>
         <p className={`timeline-hint${active === 0 ? " is-visible" : ""}`} aria-hidden="true">
           Scroll to follow the thread ↓
         </p>
 
-        <nav className="timeline-hud timeline-hud-bottom" aria-label="Timeline steps">
-          <p className="timeline-hud-label" aria-live="polite">
-            {current ? (
-              <>
-                <b>{current.phase}</b>/{String(timelineEvents.length).padStart(2, "0")} · {current.title}
-              </>
-            ) : (
-              "The whole plan"
-            )}
-          </p>
-          <ol className="timeline-dots">
-            {Array.from({ length: STOPS }, (_, stop) => (
-              <li key={stop}>
+        <nav className="timeline-rail" aria-label="Timeline steps">
+          <span className="timeline-rail-track" aria-hidden="true">
+            <span className="timeline-rail-fill" />
+          </span>
+          <ol>
+            {[{ phase: "00", title: "The plan" }, ...timelineEvents].map((ev, stop) => (
+              <li key={ev.phase}>
                 <button
                   type="button"
-                  className={`timeline-dot${stop === active ? " is-active" : ""}${stop === 0 ? " is-overview" : ""}`}
-                  aria-label={stop === 0 ? "Show the whole plan" : `Go to ${timelineEvents[stop - 1].title}`}
+                  className={`timeline-rail-step${stop === active ? " is-active" : ""}${stop < active ? " is-done" : ""}`}
                   aria-current={stop === active ? "step" : undefined}
                   onClick={() => goTo(stop)}
-                />
+                >
+                  <span className="timeline-rail-num">{ev.phase}</span>
+                  <span className="timeline-rail-name">{ev.title}</span>
+                </button>
               </li>
             ))}
           </ol>
         </nav>
+
+        <Dossier
+          item={item}
+          step={active}
+          total={STOPS - 1}
+          onPrev={() => goTo(active - 1)}
+          onNext={() => goTo(active + 1)}
+          nextLabel={next?.title}
+        />
       </div>
     </section>
   );
