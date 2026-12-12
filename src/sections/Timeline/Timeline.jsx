@@ -64,74 +64,111 @@ function HeistPlan() {
     const section = sectionRef.current;
     const stage = stageRef.current;
     const board = boardRef.current;
+    const wide = stage.querySelector(".timeline-spot-wide");
+    const tight = stage.querySelector(".timeline-spot-tight");
+    const fill = stage.querySelector(".timeline-rail-fill");
     let raf = 0;
     let shown = null;
+    let m = null; // layout measured once per resize, never during scrolling
+    let lastDraw = [];
+    let lastActive = -1;
+    let moving = false;
 
-    const target = () => {
+    /** Read the layout (expensive) only on load and resize. */
+    const measure = () => {
       const top = parseFloat(getComputedStyle(stage).top) || 0;
-      const range = section.offsetHeight - stage.clientHeight;
-      return clamp((top - section.getBoundingClientRect().top) / range, 0, 1) * (STOPS - 1);
+      const vw = stage.clientWidth;
+      const vh = stage.clientHeight;
+      const f = frameOf(vw, vh);
+      const heights = cardRefs.current.map((el) => el?.offsetHeight || 330);
+      const cams = Array.from({ length: STOPS }, (_, stop) => cameraFor(stop, f, stop > 0 ? heights[stop - 1] : 0));
+      const fx = f.x + f.w / 2;
+      const fy = f.y + f.h / 2;
+      // lamp + spotlight centre: set once here, not every frame
+      stage.style.setProperty("--tl-fx", `${fx}px`);
+      stage.style.setProperty("--tl-fy", `${fy}px`);
+      stage.style.setProperty("--tl-r-wide", `${cams[0].r}px`);
+      stage.style.setProperty("--tl-r-tight", `${cams[1].r}px`);
+      m = {
+        start: section.getBoundingClientRect().top + window.scrollY - top,
+        range: Math.max(1, section.offsetHeight - stage.clientHeight),
+        fx,
+        fy,
+        cams,
+      };
     };
+
+    const target = () => clamp((window.scrollY - m.start) / m.range, 0, 1) * (STOPS - 1);
 
     const render = (p) => {
       const i = Math.min(Math.floor(p), STOPS - 1);
       const t = smooth(clamp((p - i - 0.25) / 0.5, 0, 1)); // rest on each card, then glide
       const next = Math.min(i + 1, STOPS - 1);
-      const vw = stage.clientWidth;
-      const vh = stage.clientHeight;
-      const f = frameOf(vw, vh);
-      const hOf = (stop) => (stop > 0 ? cardRefs.current[stop - 1]?.offsetHeight || 330 : 0);
-      const a = cameraFor(i, f, hOf(i));
-      const b = cameraFor(next, f, hOf(next));
+      const a = m.cams[i];
+      const b = m.cams[next];
 
       const dip = i > 0 && next !== i ? 1 - 0.18 * Math.sin(Math.PI * t) : 1; // step back between cards
       const s = lerp(a.s, b.s, t) * dip;
-      const fx = f.x + f.w / 2;
-      const fy = f.y + f.h / 2;
-      board.style.transform = `translate3d(${fx - lerp(a.x, b.x, t) * s}px, ${fy - lerp(a.y, b.y, t) * s}px, 0) scale(${s})`;
+      board.style.transform = `translate3d(${m.fx - lerp(a.x, b.x, t) * s}px, ${m.fy - lerp(a.y, b.y, t) * s}px, 0) scale(${s})`;
 
-      // lamp + spotlight follow the framed area; radius eases between stops
-      stage.style.setProperty("--tl-fx", `${fx}px`);
-      stage.style.setProperty("--tl-fy", `${fy}px`);
-      stage.style.setProperty("--tl-r", `${lerp(a.r, b.r, t) * dip}px`);
-      stage.style.setProperty("--tl-progress", String(p / (STOPS - 1)));
+      // spotlight: cross-fade the wide (overview) and tight (card) pools: opacity only
+      const focus = i === 0 ? t : 1;
+      tight.style.opacity = focus.toFixed(3);
+      wide.style.opacity = (1 - focus).toFixed(3);
+      if (fill) fill.style.transform = `scaleY(${(p / (STOPS - 1)).toFixed(4)})`;
 
       drawRefs.current.forEach((path, n) => {
         if (!path) return;
         const from = n + 1;
-        path.style.strokeDashoffset = String(1 - (i > from ? 1 : i === from ? t : 0));
+        const v = (1 - (i > from ? 1 : i === from ? t : 0)).toFixed(3);
+        if (lastDraw[n] !== v) {
+          path.style.strokeDashoffset = v;
+          lastDraw[n] = v;
+        }
       });
 
       const now = Math.round(p);
-      setActive((prev) => (prev === now ? prev : now));
+      if (now !== lastActive) {
+        lastActive = now;
+        setActive(now);
+      }
     };
 
     const tick = () => {
       raf = 0;
+      if (!m) measure();
       const goal = target();
       if (shown === null) shown = goal;
       shown += (goal - shown) * EASE;
       const settled = Math.abs(goal - shown) < 0.001;
       if (settled) shown = goal;
-      stage.classList.toggle("is-moving", !settled);
+      if (moving === settled) {
+        moving = !settled;
+        stage.classList.toggle("is-moving", moving);
+      }
       render(shown);
       if (!settled) raf = requestAnimationFrame(tick);
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    const onResize = () => {
-      shown = null;
+
+    // Re-measure when the stage or the page really changes size (rotation,
+    // images above loading in). Not on window "resize": phones fire that every
+    // time the address bar slides, and the svh-sized stage doesn't change then.
+    const remeasure = () => {
+      m = null;
       schedule();
     };
-
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(stage);
+    ro.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", onResize);
-    document.fonts?.ready.then(onResize);
+    document.fonts?.ready.then(remeasure);
     schedule();
     return () => {
+      ro.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -175,7 +212,10 @@ function HeistPlan() {
         </div>
 
         {/* lighting: lamp hangs above the framed area, everything else falls into shadow */}
-        <div className="timeline-spotlight" aria-hidden="true" />
+        <div className="timeline-spotlight" aria-hidden="true">
+          <span className="timeline-spot-wide" />
+          <span className="timeline-spot-tight" />
+        </div>
         <div className="timeline-lamp" aria-hidden="true">
           <span className="timeline-lamp-cord" />
           <span className="timeline-lamp-shade" />
