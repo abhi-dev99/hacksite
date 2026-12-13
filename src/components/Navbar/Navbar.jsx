@@ -1,15 +1,28 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { sections } from "../../site/sections";
 import "./Navbar.css";
 
+// Navbar text that differs from the section's registry label.
+const LABEL_OVERRIDES = { about: "About Us", faq: "FAQs" };
+
+// "Coming soon" link, shown right after the Timeline link. Not a real section.
+const RULEBOOK_ITEM = { id: "rulebook", label: "Rulebook", disabled: true };
+
+/**
+ * The links come from the section registry (src/site/sections.js), so the
+ * navbar always lists the same sections, in the same order, as the page.
+ * A section with `nav: false` has no link of its own: while it is on screen
+ * the link of the section above it stays highlighted.
+ */
 const NAV_ITEMS = [
   { id: "home", label: "Home" },
-  { id: "tracks", label: "Tracks" },
-  { id: "timeline", label: "Timeline" },
-  { id: "rulebook", label: "Rulebook", disabled: true },
-  { id: "faq", label: "FAQs" },
-  { id: "about", label: "About Us" },
-  { id: "sponsors", label: "Sponsors" },
+  ...sections
+    .filter((s) => s.id !== "home" && s.nav !== false)
+    .flatMap((s) => {
+      const item = { id: s.id, label: LABEL_OVERRIDES[s.id] ?? s.label };
+      return s.id === "timeline" ? [item, RULEBOOK_ITEM] : [item];
+    }),
 ];
 
 /**
@@ -31,29 +44,32 @@ export default function Navbar() {
         return;
       }
 
+      // At the very bottom the last section is the one being read, even if a
+      // short final section never reaches the probe line.
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const lastLink = [...NAV_ITEMS].reverse().find((i) => !i.disabled);
+
+      // The current section is the last one whose top edge has passed the
+      // probe line near the top of the screen. Pick by position on the page
+      // rather than by list order, so the two can never disagree.
       const probeOffset = Math.min(130, window.innerHeight * 0.25);
-      let containingId = null;
-      let fallbackId = "home";
+      let currentId = "home";
       let bestTop = -Infinity;
 
       for (const item of NAV_ITEMS) {
-        if (item.disabled) continue;
+        if (item.disabled || item.id === "home") continue;
         const el = document.getElementById(item.id);
         if (!el) continue;
 
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probeOffset && rect.bottom > probeOffset) {
-          containingId = item.id;
-          break;
-        }
-
-        if (rect.top <= probeOffset && rect.top > bestTop) {
-          bestTop = rect.top;
-          fallbackId = item.id;
+        const top = el.getBoundingClientRect().top;
+        if (top <= probeOffset && top > bestTop) {
+          bestTop = top;
+          currentId = item.id;
         }
       }
 
-      setActiveId(containingId || fallbackId);
+      setActiveId(atBottom && lastLink ? lastLink.id : currentId);
     };
 
     updateActiveSection();
